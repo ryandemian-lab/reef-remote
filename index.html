@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Reef">
+<meta name="theme-color" content="#090c10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Reef (remote)</title>
+<script>window.REEF_REMOTE = true;</script>
+<style>
+:root{--bg:#090c10;--s1:#10151c;--s2:#161d26;--line:#1f2832;--line2:#2b3644;--tx:#e8edf2;--mu:#8d9aab;--ac:#4cc2ff;--acd:#0f2b3b;--ok:#4fd18b;--warn:#f5b454;--bad:#ff7272;
+--r:14px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+header.top{position:sticky;top:0;z-index:5;background:rgba(9,12,16,.92);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.bar{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px;min-height:44px}
+.bar h1{font-size:17px;font-weight:600;margin:0;letter-spacing:-.01em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mu);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.icon-btn{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--s1);border-radius:9px;cursor:pointer;flex:none}
+.icon-btn:hover{border-color:var(--line2)}
+main{max-width:640px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(12,16,21,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
+nav.tabs .in{max-width:640px;margin:0 auto;display:flex}
+nav.tabs button{flex:1;min-height:56px;border:0;background:none;color:var(--mu);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;letter-spacing:.01em;cursor:pointer}
+nav.tabs button.on{color:var(--tx)}
+nav.tabs button.on svg{stroke:var(--ac)}
+section.panel{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 0}
+.ph h2{margin:0;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mu)}
+.ph .aside{font-size:12px;color:var(--mu)}
+.pb{padding:12px 14px 14px}
+.row{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .lbl{flex:1;min-width:0}
+.row .lbl b{display:block;font-weight:500}
+.row .lbl small{display:block;color:var(--mu);font-size:12.5px;margin-top:1px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hint{color:var(--mu);font-size:12.5px;margin:8px 0 0}
+.metric{display:flex;flex-direction:column;gap:2px;min-width:0}
+.metric .k{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mu);font-weight:600}
+.metric .v{font-size:28px;font-weight:300;letter-spacing:-.02em;line-height:1.15}
+.metric .v small{font-size:14px;color:var(--mu);font-weight:400;margin-left:2px}
+.hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);margin-bottom:12px}
+.hero>div{background:var(--s1);padding:14px}
+.track{position:relative;height:4px;border-radius:2px;background:var(--s2);overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:2px}
+.chan{display:grid;grid-template-columns:10px minmax(0,104px) minmax(0,1fr) 46px;align-items:center;gap:10px;min-height:30px;font-size:14px}
+.sw{width:10px;height:10px;border-radius:3px}
+.btn{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line2);background:var(--s2);font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.btn:hover{border-color:#3a4757}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#05121b}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn.ghost{background:none}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns .btn{flex:1}
+.tile{min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--s1);display:flex;align-items:center;gap:11px;cursor:pointer;text-align:left}
+.tile:hover{border-color:var(--line2)}
+.tile.on{border-color:var(--ac);background:var(--acd)}
+.tile b{display:block;font-size:14px;font-weight:600}
+.tile small{display:block;font-size:12px;color:var(--mu)}
+.seg{display:flex;padding:3px;gap:3px;background:var(--bg);border:1px solid var(--line);border-radius:9px}
+.seg button{flex:1;min-height:34px;border:0;border-radius:6px;background:none;color:var(--mu);font-size:13px;font-weight:600;cursor:pointer;padding:0 8px;white-space:nowrap}
+.seg button.on{background:var(--s2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line2)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 11px;border-radius:15px;border:1px solid var(--line);background:var(--s1);font-size:12.5px;font-weight:500;color:var(--tx);cursor:pointer}
+.chip.on{border-color:var(--ac);color:var(--ac)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.switch{position:relative;width:46px;height:28px;border-radius:14px;border:0;background:var(--line2);cursor:pointer;flex:none;padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .18s}
+.switch[aria-checked=true]{background:var(--ac)}
+.switch[aria-checked=true]::after{transform:translateX(18px)}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--ac);background:none}
+input.f,select.f,textarea.f{background:var(--bg);border:1px solid var(--line2);border-radius:8px;min-height:40px;padding:0 10px;min-width:0;width:100%}
+input.f:focus,select.f:focus,textarea.f:focus{outline:2px solid var(--ac);outline-offset:-1px}
+input[type=color].f{padding:3px;width:44px}
+label.fld{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--mu);min-width:0}
+label.fld>span{font-weight:500}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line2);background:var(--s2);cursor:pointer;font-size:17px;line-height:1}
+.step output{min-width:64px;text-align:center;font-weight:600}
+.banner{border:1px solid #5c4318;background:#1f170a;color:#f5d39b;border-radius:var(--r);padding:10px 12px;font-size:13.5px;margin-bottom:12px}
+.chart{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.handle{cursor:grab}
+.empty{color:var(--mu);font-size:14px;padding:6px 0}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,8px);background:#1c2530;border:1px solid var(--line2);padding:10px 14px;border-radius:9px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;max-width:90vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.sub{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+.sub h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.back{display:inline-flex;align-items:center;gap:2px;min-height:40px;border:0;background:none;color:var(--ac);font-weight:600;cursor:pointer;padding:0 4px 0 0}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.days button{min-height:52px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600}
+.days button small{font-size:10.5px;color:var(--mu);font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}
+.days button.on{border-color:var(--ac)}
+.vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.vals label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--mu)}
+.vals input{text-align:center}
+.mix{display:flex;height:6px;border-radius:3px;overflow:hidden;gap:2px}
+.kv{display:flex;justify-content:space-between;font-size:13px;color:var(--mu);padding:3px 0}
+.kv span:last-child{color:var(--tx)}
+input[type=time].f,input[type=date].f{-webkit-appearance:none;appearance:none;display:block;min-width:0;text-align:center;line-height:38px}
+input[type=time].f::-webkit-date-and-time-value{text-align:center}
+.qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px;margin-bottom:14px}
+.qa button{border:0;background:none;color:var(--tx);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-size:12px;font-weight:600;padding:0;min-width:0}
+.qa button i{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--s1);border:1px solid var(--line2);font-style:normal}
+.qa button.on i{background:var(--acd);border-color:var(--ac)}
+.qa button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pts{display:flex;gap:6px;overflow-x:auto;padding:0 14px 12px;scrollbar-width:none}
+.pts::-webkit-scrollbar{display:none}
+.pts button{flex:none;min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:var(--bg);color:var(--mu);font-size:13px;font-weight:600;cursor:pointer}
+.pts button.on{border-color:var(--ac);color:var(--tx);background:var(--acd)}
+.tnav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-bottom:12px}
+.tnav .btn{padding:0;min-height:42px;font-size:18px}
+.tnav input{min-height:42px;font-size:17px;font-weight:600}
+.cs{display:grid;grid-template-columns:minmax(0,84px) minmax(0,1fr) 58px;align-items:center;gap:10px;min-height:40px}
+.cs .nm{display:flex;align-items:center;gap:7px;font-size:13.5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs input.f{min-height:34px;text-align:center;padding:0 4px}
+.demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.demo .tile{min-height:58px}
+.running{display:flex;align-items:center;gap:10px;border:1px solid var(--ac);background:var(--acd);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;font-size:14px}
+.running b{flex:1}
+nav.tabs button.on span{color:var(--ac)}
+:root{--bg:#05080d;--s1:rgba(22,30,41,.72);--s2:#1a2431;--line:rgba(255,255,255,.06);--line2:rgba(255,255,255,.12);--mu:#8794a6;--ac:#5ac8fa;--acd:rgba(90,200,250,.14);--glow:rgba(90,140,255,.22);--r:18px}
+body{background:radial-gradient(120% 60% at 50% -10%,var(--glow),transparent 70%) fixed,var(--bg);transition:background .8s}
+header.top{background:rgba(5,8,13,.72);border-bottom:1px solid transparent;backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);padding-bottom:6px}
+.bar h1{font-size:26px;font-weight:700;letter-spacing:-.025em}
+.status{background:rgba(255,255,255,.06);padding:6px 11px;border-radius:14px;font-weight:500}
+.icon-btn{border:0;background:rgba(255,255,255,.06);border-radius:50%}
+section.panel{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px rgba(0,0,0,.25)}
+.ph{padding:14px 16px 0}.pb{padding:12px 16px 16px}.row{padding:0 16px}
+.ph h2{font-size:15px;letter-spacing:-.01em;text-transform:none;color:var(--tx);font-weight:600}
+nav.tabs{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid var(--line2);border-radius:26px;background:rgba(16,22,31,.82);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);padding:4px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+nav.tabs button{min-height:54px;border-radius:22px;font-size:10.5px}
+nav.tabs button.on{background:rgba(255,255,255,.07)}
+main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+#toast{bottom:calc(96px + env(safe-area-inset-bottom));border-radius:14px;background:rgba(28,37,48,.95);backdrop-filter:blur(16px)}
+.btn{border-radius:12px;border-color:var(--line2);background:rgba(255,255,255,.06)}
+.btn.pri{background:linear-gradient(180deg,#6fd3ff,#3fb2f0);border:0;color:#03121c}
+.seg{background:rgba(0,0,0,.35);border-color:var(--line);border-radius:12px}.seg button{border-radius:9px}
+.seg button.on{background:rgba(255,255,255,.1);box-shadow:none}
+.chip{background:rgba(255,255,255,.05);border-color:var(--line)}
+.tile{background:rgba(255,255,255,.04);border-color:var(--line);border-radius:14px}
+input.f,select.f,textarea.f{background:rgba(0,0,0,.35);border-color:var(--line2);border-radius:11px}
+.ring{position:relative;max-width:330px;margin:4px auto 6px}
+.ring svg{display:block;width:100%;height:auto}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
+.ring .c .m{font-size:13px;color:var(--mu);font-weight:500;letter-spacing:.01em}
+.ring .c .big{font-size:64px;font-weight:200;letter-spacing:-.04em;line-height:1;margin:4px 0 2px}
+.ring .c .big small{font-size:22px;color:var(--mu);font-weight:300;margin-left:2px}
+.ring .c .sub{font-size:13px;color:var(--mu)}
+.daystats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;margin:0 0 18px}
+.daystats div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mu)}
+.daystats b{font-size:16px;color:var(--tx);font-weight:500}
+.qa{gap:10px}
+.qa button i{width:100%;height:62px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.qa button.on i{background:var(--acd);border-color:rgba(90,200,250,.5);box-shadow:0 0 22px rgba(90,200,250,.25)}
+.qa button span{font-weight:500;color:#c6d0dc}
+.eq{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;align-items:end;padding:8px 2px 0}
+.eq div{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.eq .val{font-size:13px;font-weight:600}
+.eq .col{position:relative;width:100%;max-width:34px;height:120px;border-radius:12px;background:rgba(255,255,255,.05);overflow:hidden}
+.eq .col i{position:absolute;left:0;right:0;bottom:0;border-radius:5px 5px 0 0;transition:height .6s}
+.eq .nm{font-size:11.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.chips{justify-content:center}
+:root{--bg:#050d17;--s1:rgba(17,31,47,.66);--glow:rgba(70,130,255,.22)}
+body{background:radial-gradient(120% 55% at 50% -8%,var(--glow),transparent 70%) fixed,linear-gradient(180deg,#0a1828 0%,#06101b 45%,#040a12 100%) fixed}
+header.top{background:rgba(7,16,27,.72)}
+.mu{color:var(--mu);font-size:13px}
+.phr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.ph+.phr{border-top:0;margin-top:4px}
+.phi{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05)}
+.phb{min-width:0}.phb b{display:block;font-size:15px;font-weight:600;margin-bottom:5px}
+.tpair{display:flex;align-items:center;gap:6px;color:var(--mu);flex-wrap:wrap}
+input.tb::-webkit-calendar-picker-indicator{display:none}
+input.tb{width:112px;min-height:34px;font-size:14px;font-weight:600;padding:0 6px;line-height:32px}
+.spec{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);background:rgba(255,255,255,.04);border-radius:12px;padding:6px 10px;cursor:pointer;color:var(--tx);font-size:13px;font-weight:600}
+.meq{display:inline-flex;align-items:flex-end;gap:2px;width:42px}
+.meq i{flex:1;border-radius:2px 2px 0 0;min-height:2px}
+.phx{padding:4px 16px 14px 68px}
+.phx .cs{grid-template-columns:minmax(0,70px) minmax(0,1fr) 48px}
+.disc{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--tx);padding:14px 16px;cursor:pointer;text-align:left}
+.disc span:not(.chev){flex:1;font-size:15px;font-weight:600}.disc small{display:block;font-size:12.5px;color:var(--mu);font-weight:400;margin-top:1px}
+.chev{font-size:22px;color:var(--mu);transform:rotate(90deg);transition:transform .2s}.chev.up{transform:rotate(-90deg)}
+.savebar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:4;display:flex;gap:8px;padding:8px;margin:4px -4px 0;border-radius:18px;background:rgba(10,20,32,.85);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line2)}
+.savebar .btn{flex:1}.savebar .btn.pri{flex:1.6}
+.looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.look{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--s1);text-align:left;padding:0;cursor:pointer;color:inherit;display:flex;flex-direction:column}
+.lsw{height:84px;display:flex;align-items:flex-end;justify-content:center;padding:12px 14px 0}
+.lsw .meq{width:100%;max-width:110px}
+.lt{padding:10px 12px 12px}.lt b{display:block;font-size:14.5px;font-weight:600}.lt small{display:block;color:var(--mu);font-size:12px;margin-top:1px;line-height:1.3}
+.look.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 0 26px rgba(90,200,250,.22)}
+.lookd h3{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{overscroll-behavior-y:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,select,textarea{font-size:16px!important;-webkit-user-select:text;user-select:text}
+#dayArea{touch-action:none}
+.dh{cursor:ew-resize}
+[data-theme=light]{--bg:#eef3f8;--s1:rgba(255,255,255,.85);--s2:#ffffff;--line:rgba(10,30,60,.08);--line2:rgba(10,30,60,.14);--tx:#0c1726;--mu:#5d6b7e;--ac:#0a84ff;--acd:rgba(10,132,255,.1);color-scheme:light}
+[data-theme=light] body{background:radial-gradient(120% 55% at 50% -8%,var(--glow),transparent 70%) fixed,linear-gradient(180deg,#f6f9fc 0%,#e9eff6 100%) fixed;color:var(--tx)}
+[data-theme=light] header.top{background:rgba(246,249,252,.8)}
+[data-theme=light] nav.tabs{background:rgba(255,255,255,.88);box-shadow:0 10px 30px rgba(20,40,80,.15)}
+[data-theme=light] nav.tabs button.on{background:rgba(10,132,255,.08)}
+[data-theme=light] section.panel{box-shadow:0 6px 24px rgba(20,40,80,.08)}
+[data-theme=light] input.f,[data-theme=light] select.f,[data-theme=light] textarea.f{background:#f3f6fa}
+[data-theme=light] .seg{background:rgba(10,30,60,.06)}[data-theme=light] .seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+[data-theme=light] .btn,[data-theme=light] .chip,[data-theme=light] .tile,[data-theme=light] .qa button i,[data-theme=light] .status,[data-theme=light] .icon-btn,[data-theme=light] .phi,[data-theme=light] .spec,[data-theme=light] .eq .col,[data-theme=light] .look{background:rgba(255,255,255,.9)}
+[data-theme=light] .btn.pri{color:#fff;background:linear-gradient(180deg,#3d9bff,#0a84ff)}
+[data-theme=light] .qa button span{color:#33414f}
+[data-theme=light] .savebar{background:rgba(255,255,255,.9)}
+[data-theme=light] #toast{background:rgba(255,255,255,.96);color:var(--tx)}
+[data-theme=light] .ring circle[stroke-width="14"]{stroke:rgba(10,30,60,.08)}
+.gexp{width:32px;height:32px;border-radius:10px;border:1px solid var(--line2);background:rgba(0,0,0,.25);color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.gfull{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));animation:gin .2s ease-out}
+@keyframes gin{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+.gbar{display:flex;align-items:center;gap:12px;padding:2px 4px 6px}.gbar div{flex:1;min-width:0}.gbar b{display:block;font-size:18px;font-weight:700}.gbar small{display:block;color:var(--mu);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gbar .btn{min-height:36px}
+.gwrap{flex:1;min-height:0;position:relative;overflow:hidden}.gwrap svg{display:block}
+.stip{position:absolute;top:44px;z-index:2;min-width:150px;padding:8px 10px;border-radius:12px;background:rgba(14,24,38,.92);border:1px solid var(--line2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:12.5px;display:flex;flex-direction:column;gap:3px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.stip[hidden]{display:none}
+ol.steps{margin:0 0 12px;padding-left:20px;color:var(--mu);font-size:13.5px;line-height:1.5}ol.steps b{color:var(--tx)}
+.ustat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.ustat div{display:flex;flex-direction:column;font-size:12px;color:var(--mu)}.ustat b{font-size:20px;font-weight:600;color:var(--tx)}
+.lnk{background:none;border:0;padding:0;color:var(--ac);font:inherit;text-align:left;cursor:pointer}
+h4.sub{display:block;margin:14px 0 6px;font-size:13px;font-weight:600}h4.sub small{display:block;margin-top:1px;font-weight:400;color:var(--mu);font-size:11.5px}
+.dose{display:grid;grid-template-columns:84px 1fr 52px;align-items:center;gap:8px;font-size:12.5px;padding:3px 0}.dose span:first-child{display:flex;align-items:center;gap:6px;color:var(--mu)}.dose i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.dbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.dbar i{display:block;height:100%;width:0;border-radius:3px}.dose b{text-align:right}
+button.row.tpl{width:100%;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.kslide{-webkit-appearance:none;appearance:none;height:28px;background:none}
+.kslide::-webkit-slider-runnable-track{height:8px;border-radius:5px;background:linear-gradient(90deg,#f3f6ff,#9ec3ff 45%,#5b5cf0)}
+.kslide::-moz-range-track{height:8px;border-radius:5px;background:linear-gradient(90deg,#f3f6ff,#9ec3ff 45%,#5b5cf0)}
+.kslide::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;border:3px solid #5ac8fa;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.kslide::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #5ac8fa}
+.kends{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-top:2px}
+.stip{transition:opacity .25s}.stip.fade{opacity:0}
+.stip>b{font-size:15px;margin-bottom:2px}.stip span{display:flex;align-items:center;gap:6px;color:var(--mu)}.stip span b{margin-left:auto;color:var(--tx);padding-left:10px}.stip i{width:8px;height:8px;border-radius:2px}
+[data-theme=light] .stip{background:rgba(255,255,255,.95)}
+@media (max-height:500px){.gbar small{display:none}.gfull{padding-top:calc(6px + env(safe-area-inset-top));padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}}
+.scrub{min-height:84px;border:1px solid var(--line);border-radius:16px;background:var(--s1);padding:10px 14px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.scv{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mu)}.scv span{display:inline-flex;align-items:center;gap:5px}.scv i{width:8px;height:8px;border-radius:2px}.scv b{color:var(--tx)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <h1 id="title">Reef</h1>
+  <div class="status" id="status"><span class="dot warn"></span><span>Connecting</span></div>
+  <button class="icon-btn" data-act="go" data-arg="settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div></header>
+<main id="main"></main>
+<nav class="tabs" aria-label="Main"><div class="in" id="tabs"></div></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+// ---------------------------------------------------------------- utilities
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const fmtT = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const parseT = s => { const [h, m] = String(s).split(':').map(Number); return ((h || 0) * 60 + (m || 0)) % 1440; };
+const pct = v => (v < 10 && v > 0 ? v.toFixed(1) : Math.round(v)) + '%';
+const deep = o => JSON.parse(JSON.stringify(o));
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2400); }
+// ---------------------------------------------------------------- remote access (MQTT)
+const REMOTE = window.REEF_REMOTE === true || /[?&]remote\b/.test(location.search);
+let rconn = null; try { rconn = JSON.parse(localStorage.getItem('reefRemote') || 'null'); } catch (e) {}
+let mq = null, mqWait = {}, mqLights = {};
+function loadMqtt() { return window.mqtt ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = window.MQTT_SRC || 'https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js'; sc.onload = ok; sc.onerror = () => no(new Error('could not load the remote library')); document.head.appendChild(sc); }); }
+async function mqConnect(c) {
+  await loadMqtt();
+  if (mq) { mq.end(true); mq = null; }
+  return new Promise((ok, no) => {
+    const url = c.h.includes('://') ? c.h : `wss://${c.h}:${c.w || 8084}/mqtt`;
+    const cl = mqtt.connect(url, { username: c.u, password: c.p, clientId: 'reefapp-' + Math.random().toString(36).slice(2, 10), reconnectPeriod: 3000, connectTimeout: 12000 });
+    const fail = setTimeout(() => { cl.end(true); no(new Error('no answer from the broker')); }, 15000);
+    cl.on('connect', () => { clearTimeout(fail); mq = cl; cl.subscribe(`reeflight/${c.i}/+/online`); if (c.light) cl.subscribe(`reeflight/${c.i}/${c.light}/res`); ok(cl); });
+    cl.on('error', e => { clearTimeout(fail); cl.end(true); no(new Error(/auth|not authori[sz]ed|bad user/i.test(e.message) ? 'wrong user name or password' : e.message)); });
+    cl.on('message', (t, m) => {
+      const parts = t.split('/'), txt = m.toString();
+      if (parts[3] === 'online') { try { mqLights[parts[2]] = JSON.parse(txt); } catch (e) {} if (view === 'settings' || !cfg) renderRemote?.(); return; }
+      if (parts[3] === 'res') { try { const r = JSON.parse(txt), w = mqWait[r.id]; if (w) { delete mqWait[r.id]; w(r); } } catch (e) {} }
+    });
+  });
+}
+async function rapi(path, body, retry) {
+  if (!mq) await mqConnect(rconn);
+  const id = Math.random().toString(36).slice(2, 12), req = { id, m: body === undefined ? 'GET' : 'POST', p: path };
+  if (body !== undefined) req.b = JSON.stringify(body);
+  if (rconn.ap) req.a = 'Basic ' + btoa('reef:' + rconn.ap);
+  const r = await new Promise((ok, no) => { const t = setTimeout(() => { delete mqWait[id]; no(new Error('the light did not answer')); }, 12000); mqWait[id] = x => { clearTimeout(t); ok(x); }; mq.publish(`reeflight/${rconn.i}/${rconn.light}/req`, JSON.stringify(req)); });
+  if (r.s === 401 && !retry) { const ap = prompt('App password for ' + rconn.light); if (ap) { rconn.ap = ap; saveRconn(); return rapi(path, body, true); } }
+  let j = {}; try { j = JSON.parse(r.b); } catch (e) {}
+  if (!(r.s >= 200 && r.s < 300)) throw new Error(j.error || (r.s > 0 ? 'HTTP ' + r.s : 'light busy'));
+  return j;
+}
+const saveRconn = () => { try { localStorage.setItem('reefRemote', JSON.stringify(rconn)); } catch (e) {} };
+function decodeCloud(code) { try { const d = JSON.parse(decodeURIComponent(escape(atob(code.trim().replace(/^REEFCLOUD:/, ''))))); return d.h && d.i ? d : null; } catch (e) { return null; } }
+let renderRemote = null;
+async function remoteSetup(msg) {   // sign-in screen for the remote app
+  renderRemote = () => {
+    const lights = Object.entries(mqLights).filter(([, v]) => v.on);
+    const list = mq ? (lights.length ? lights.map(([n, v]) => `<button class="row tpl" data-act="rPick" data-arg="${esc(n)}"><span class="lbl"><b>${esc(n)}</b><small>Online · firmware ${esc(v.fw || '')}</small></span>${ico('back', 18)}</button>`).join('') : '<div class="pb"><p class="hint" style="margin:0">Looking for your lights… Make sure Remote access is on in the light\'s Settings.</p></div>') : '';
+    $('#main').innerHTML = mq ? panel('Pick a light', list)
+      : panel('Connect to your lights', `<div class="pb"><p class="hint" style="margin:0 0 10px">${msg ? `<b style="color:#ff8a80">${esc(msg)}</b><br>` : ''}On your home Wi-Fi, open the light's app › Settings › Remote access › Copy phone setup code, then paste it here.</p>
+        <textarea class="f" id="rCode" rows="3" placeholder="REEFCLOUD:…" style="width:100%;font-size:16px"></textarea>
+        <label class="fld" style="margin-top:8px"><span>Broker password (if the code has none)</span><input class="f" id="rPass" type="password" autocomplete="current-password"></label>
+        <div class="btns" style="margin-top:10px"><button class="btn pri" data-act="rGo">Connect</button></div></div>`);
+  };
+  renderRemote();
+}
+async function api(path, body) {
+  if (REMOTE) return rapi(path, body);
+  const opt = body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+  const r = await fetch(path, opt); const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j;
+}
+const ICON = {
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  schedule: '<path d="M3 18c4 0 4-12 9-12s5 12 9 12"/><path d="M3 21h18"/>',
+  modes: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  effects: '<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/>',
+  accl: '<path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7z"/><path d="M12 14c0-3-2.5-5-7-5 0 3 2.5 5 7 5z"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>', feed: '<path d="M4 12h16M8 7l-4 5 4 5M16 7l4 5-4 5"/>',
+  tool: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  dial: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  play: '<path d="M7 4l13 8-13 8z"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  rise: '<path d="M3 18h18M6.3 14a6 6 0 0 1 11.4 0M12 3v5M9 6l3-3 3 3"/>',
+  off: '<path d="M12 3v8"/><path d="M6.3 7a8 8 0 1 0 11.4 0"/>',
+  bars: '<path d="M5 20V10M10 20V4M15 20v-7M20 20v-12"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+  expand: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+};
+const ico = (n, s = 20, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+const sw = (on, act, label, arg = '') => `<button class="switch" role="switch" aria-checked="${!!on}" aria-label="${esc(label)}" data-act="${act}" data-arg="${esc(arg)}"></button>`;
+const seg = (opts, cur, act) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button aria-pressed="${v == cur}" class="${v == cur ? 'on' : ''}" data-act="${act}" data-arg="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
+const panel = (title, body, aside = '') => `<section class="panel">${title ? `<div class="ph"><h2>${esc(title)}</h2>${aside}</div>` : ''}${body}</section>`;
+
+// ---------------------------------------------------------------- spectrum model
+const TYPES = { royal: ['Royal blue', 25000], blue: ['Blue', 18000], cyan: ['Cyan', 12000], violet: ['Violet', 30000], uv: ['UV', 40000], white: ['White', 6500], red: ['Red', 2000], green: ['Green', 7000], other: ['Other', 15000] };
+const KANCH = [
+  [6500, { white: 100, royal: 45, blue: 40, cyan: 40, violet: 20, uv: 12, red: 25, green: 30, other: 60 }],
+  [10000, { white: 70, royal: 75, blue: 65, cyan: 45, violet: 40, uv: 28, red: 10, green: 15, other: 70 }],
+  [14000, { white: 38, royal: 90, blue: 75, cyan: 40, violet: 50, uv: 38, red: 5, green: 8, other: 75 }],
+  [20000, { white: 14, royal: 100, blue: 80, cyan: 30, violet: 58, uv: 46, red: 0, green: 2, other: 80 }],
+  [30000, { white: 0, royal: 100, blue: 62, cyan: 18, violet: 70, uv: 62, red: 0, green: 0, other: 80 }]];
+const chTypes = () => cfg.channels.map(c => TYPES[c.type] ? c.type : 'other');
+function kelvinMix(K, intensity) {
+  K = clamp(K, 6500, 30000);
+  let i = 0; while (i < KANCH.length - 2 && K > KANCH[i + 1][0]) i++;
+  const [k0, a] = KANCH[i], [k1, b] = KANCH[i + 1], f = (K - k0) / (k1 - k0);
+  const raw = chTypes().map(t => a[t] + (b[t] - a[t]) * f), mx = Math.max(1, ...raw);
+  return raw.map(v => Math.round(v / mx * intensity * 10) / 10);
+}
+function estKelvin(vals) {
+  let w = 0, mired = 0; chTypes().forEach((t, i) => { const v = vals[i] || 0; w += v; mired += v * 1e6 / TYPES[t][1]; });
+  return w > 0.5 ? Math.round(1e6 / (mired / w) / 100) * 100 : null;
+}
+const byType = map => chTypes().map(t => map[t] ?? map.other ?? 0);
+const PRESETS = () => [
+  { name: 'Coral Growth 14K', sub: 'Balanced daytime for mixed reefs', v: kelvinMix(14000, 85) },
+  { name: 'Deep Blue 20K', sub: 'Rich blue for SPS colour', v: kelvinMix(20000, 70) },
+  { name: 'Balanced 12K', sub: 'Brighter, more natural white', v: kelvinMix(12000, 75) },
+  { name: 'Viewing Pop', sub: 'Blue and UV for fluorescence', v: byType({ royal: 80, blue: 35, violet: 75, uv: 90, white: 4, cyan: 20, red: 0, green: 0, other: 50 }) },
+  { name: 'Photo', sub: 'Warmer balance for cameras', v: kelvinMix(9000, 70) },
+  { name: 'Maintenance', sub: 'Work light for tank chores', v: byType({ white: 45, royal: 15, blue: 15, other: 30, red: 0, uv: 0, violet: 0, cyan: 10, green: 0 }) }];
+
+// ---------------------------------------------------------------- schedule maths (mirrors firmware logic.h)
+function ease(f, c) { f = clamp(f, 0, 1); return c === 'smooth' ? 0.5 - 0.5 * Math.cos(f * Math.PI) : c === 'natural' ? f * f * f * (f * (f * 6 - 15) + 10) : f; }
+function progAt(prog, ch, m) {
+  const p = [...prog.points].sort((a, b) => a.t - b.t), n = p.length;
+  if (!n) return 0; if (n === 1) return p[0].v[ch] || 0;
+  m = ((m % 1440) + 1440) % 1440;
+  let prev = n - 1; p.forEach((x, i) => { if (x.t <= m) prev = i; });
+  const a = p[prev], b = p[(prev + 1) % n];
+  let span = b.t - a.t, pos = m - a.t; if (span <= 0) span += 1440; if (pos < 0) pos += 1440;
+  const f = ease(pos / span, prog.curve);
+  return (a.v[ch] || 0) + ((b.v[ch] || 0) - (a.v[ch] || 0)) * f;
+}
+const shiftFor = i => (cfg.sweepMin || 0) + (cfg.stagger.on ? (cfg.stagger.offsets[i] || 0) : 0);
+const schedVals = (prog, m) => cfg.channels.map((_, i) => progAt(prog, i, m - shiftFor(i)));
+
+// ---------------------------------------------------------------- app state
+let cfg = null, st = null, view = 'home', peerStates = {}, dirty = false, previewing = false;
+let edit = { prog: 0, sel: 0, ch: 0, simple: false };   // schedule editor
+let man = { mode: 'kelvin', K: 14000, I: 70, v: [], hold: 60 };
+let accEdit = { start: 50, end: 100, days: 30 };
+const TABS = [['home', 'Home'], ['schedule', 'Schedule'], ['modes', 'Modes'], ['effects', 'Effects'], ['accl', 'Acclimate']];
+const DAYS = [['Mon', 1], ['Tue', 2], ['Wed', 3], ['Thu', 4], ['Fri', 5], ['Sat', 6], ['Sun', 0]];
+
+function go(v) {
+  if (dirty && view === 'schedule' && v !== 'schedule' && !confirm('Discard unsaved schedule changes?')) return;
+  if (view === 'schedule' && v !== 'schedule') { dirty = false; loadEdit(); }
+  edit.big = false; view = v; render(); window.scrollTo(0, 0);
+}
+function render() {
+  $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="${view === k || (k === 'home' && view === 'manual') ? 'on' : ''}" data-act="go" data-arg="${k}" ${view === k ? 'aria-current="page"' : ''}>${ico(k === 'accl' ? 'accl' : k, 22)}<span>${l}</span></button>`).join('');
+  $('#main').innerHTML = banner() + (VIEWS[view] || VIEWS.home)();
+  after();
+}
+function banner() {
+  if (!st) return '';
+  if (st.apMode) return `<div class="banner">Setup mode. Add your home Wi-Fi in Settings so the light can get the time.</div>`;
+  if (!st.timeValid) return `<div class="banner">Waiting for internet time. The schedule starts once the clock is set; manual control works now.</div>`;
+  if (st.thermal < 1) return `<div class="banner">Running hot (${Math.round(st.temp)}°C). Brightness is reduced to protect the LEDs.</div>`;
+  return '';
+}
+function modeLine() {
+  if (!st) return ['warn', 'Connecting'];
+  if (demo) return ['', demo.name];
+  if (!st.timeValid) return ['warn', 'No clock'];
+  if (st.override) return ['', 'Manual' + (st.overrideLeft >= 0 ? ` · ${Math.ceil(st.overrideLeft / 60)} min` : '')];
+  if (st.fx.storm) return ['', 'Storm'];
+  if (st.fx.feedLeft) return ['', `Feeding · ${Math.ceil(st.fx.feedLeft / 60)} min`];
+  const p = cfg && cfg.programs[st.program]; return ['', p ? p.name : 'Schedule'];
+}
+function renderStatus() {
+  if (cfg) setGlow();
+  const [cls, text] = modeLine();
+  const bad = st && st.peers && st.peers.some(p => p.status !== 'ok' && p.status !== 'waiting');
+  $('#status').innerHTML = `<span class="dot ${cls || (bad ? 'warn' : '')}"></span><span>${esc(text)}</span>`;
+  $('#title').textContent = cfg ? prettyName(cfg.hostname) : 'Reef';
+}
+const prettyName = h => String(h || 'reef').replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+// ---------------------------------------------------------------- HOME
+// Day = above a quarter of the program's peak; moonlight = dimmer light after sunset.
+function dayBounds(prog) {
+  const all = [...prog.points].sort((a, b) => a.t - b.t), sum = p => p.v.reduce((x, y) => x + (y || 0), 0);
+  const pk = Math.max(0, ...all.map(sum)); if (!pk) return null;
+  const day = all.filter(p => sum(p) >= pk * 0.25), lit = all.filter(p => sum(p) > 0.5);
+  const first = day[0], last = day[day.length - 1];
+  const rise = all.filter(p => p.t < first.t).pop(), set = all.find(p => p.t > last.t && sum(p) < pk * 0.25);
+  const lastLit = lit[lit.length - 1], off = all.find(p => p.t > lastLit.t);
+  return { rise: rise ? rise.t : first.t, set: set ? set.t : last.t, moonEnd: off && set && lastLit.t > set.t ? lastLit.t : null };
+}
+const hex = c => { c = String(c).replace('#', ''); if (c.length === 3) c = c.replace(/./g, x => x + x); const n = parseInt(c, 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+function mixRGB(vals) {
+  let w = 0, r = 0, g = 0, b = 0; cfg.channels.forEach((c, i) => { const v = vals[i] || 0, [R, G, B] = hex(c.color); w += v; r += R * v; g += G * v; b += B * v; });
+  return w > 0.2 ? [r / w, g / w, b / w].map(Math.round) : null;
+}
+function dayRing(prog) {
+  const S = 300, C = S / 2, R = 128, N = 144, ang = m => (90 + m / 1440 * 360) * Math.PI / 180, pt = (m, r = R) => [C + r * Math.cos(ang(m)), C + r * Math.sin(ang(m))];
+  const sums = [], cols = []; for (let k = 0; k < N; k++) { const v = schedVals(prog, (k + .5) * 1440 / N); sums.push(v.reduce((a, b) => a + b, 0)); cols.push(mixRGB(v)); }
+  const pk = Math.max(1, ...sums);
+  let segs = `<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="14"/>`;
+  for (let k = 0; k < N; k++) { if (!cols[k]) continue; const [x0, y0] = pt(k * 1440 / N), [x1, y1] = pt((k + 1.15) * 1440 / N), f = sums[k] / pk;
+    segs += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="rgb(${cols[k].map(v => Math.round(28 + (v - 28) * (.3 + .7 * Math.sqrt(f))))})" stroke-width="${(6 + 8 * Math.sqrt(f)).toFixed(1)}" fill="none" stroke-linecap="butt"/>`; }
+  const lbl = [[0, '12 AM'], [360, '6 AM'], [720, 'Noon'], [1080, '6 PM']].map(([m, t]) => { const [x, y] = pt(m, R - 26); return `<text x="${x.toFixed(0)}" y="${(y + 4).toFixed(0)}" text-anchor="middle" fill="#5d6a7b" font-size="10.5" font-weight="500">${t}</text>`; }).join('');
+  let now = '';
+  if (st && st.timeValid) { const [x, y] = pt(st.minute), c = mixRGB(st.out || []) || [200, 210, 230];
+    now = `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="rgb(${c})" opacity=".25"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#fff" stroke="rgb(${c})" stroke-width="3"/>`; }
+  return `<svg viewBox="0 0 ${S} ${S}" role="img" aria-label="Today's light, round the clock">${segs}${lbl}${now}</svg>`;
+}
+const VIEWS = {};
+VIEWS.home = () => {
+  if (!st || !cfg) return '<p class="empty">Loading…</p>';
+  const out = st.out || [], avg = out.length ? out.reduce((a, b) => a + b, 0) / out.length : 0, K = estKelvin(out);
+  const prog = cfg.programs[st.program] || cfg.programs[0], b = prog && dayBounds(prog);
+  let [, modeTxt] = modeLine();
+  if (!st.override && !demo && b && st.timeValid && !st.fx.storm && !st.fx.feedLeft) { const m = st.minute, inR = (x, a, z) => a <= z ? x >= a && x < z : x >= a || x < z, pts = [...prog.points].sort((x, y) => x.t - y.t), pkT = pts.find(p => p.t > b.rise);
+    modeTxt = inR(m, b.rise, pkT ? pkT.t : b.rise) ? 'Sunrise' : inR(m, b.rise, b.set) ? (avg > 0.5 && pts.some(p => p.t <= m && p.t > b.rise) && pts.filter(p => p.t > m && p.t < b.set).length === 0 ? 'Sunset' : 'Daylight') : b.moonEnd != null && inR(m, b.set, b.moonEnd) ? 'Moonlight' : 'Night'; }
+  const sub = [K ? (K / 1000).toFixed(1) + 'K' : null, st.temp != null ? Math.round(st.temp) + '°C' : null, st.watts ? '≈ ' + st.watts + ' W' : null].filter(Boolean).join('  ·  ');
+  const ring = `<div class="ring">${dayRing(prog)}<div class="c"><span class="m">${esc(modeTxt)}</span><span class="big num">${Math.round(avg)}<small>%</small></span><span class="sub num">${esc(sub)}</span></div></div>`;
+  const stats = b ? `<div class="daystats num"><div>${ico('rise', 18, '#ffcf7a')}<b>${t12(b.rise)}</b>Sunrise</div><div>${ico('sun', 18, '#ffb36b')}<b>${t12(b.set)}</b>Sunset</div><div>${ico('moon', 18, '#a9c1ff')}<b>${b.moonEnd != null ? t12(b.moonEnd) : 'Off'}</b>Moon until</div></div>` : '';
+  const fd = st.fx.feedLeft > 0;
+  const qb = (act, icon, col, label, on, arg = '') => `<button class="${on ? 'on' : ''}" data-act="${act}" ${arg ? `data-arg="${arg}"` : ''}><i>${ico(icon, 24, col)}</i><span>${label}</span></button>`;
+  const quick = `<div class="qa">${qb('peak', 'sun', '#ffc46b', 'Peak')}${qb('moonNow', 'moon', '#a9c1ff', 'Moonlight')}${qb('feed', 'feed', '#6ee7c8', fd ? Math.ceil(st.fx.feedLeft / 60) + ' min' : 'Feed', fd)}${qb('manual', 'dial', '#5ac8fa', 'Manual')}
+    ${qb('viewing', 'eye', '#b18cff', 'Viewing')}${qb('maint', 'tool', '#9aa7b8', 'Maintain')}${qb('allOff', 'off', '#ff8a80', 'All off')}${qb(st.override ? 'resume' : 'go', 'schedule', '#5ac8fa', st.override ? 'Resume' : 'Schedule', !!st.override, st.override ? '' : 'schedule')}</div>`;
+  const running = demo ? `<div class="running">${ico('play', 18, 'var(--ac)')}<b id="demoLbl">${esc(demo.name)}</b><button class="btn" data-act="demoStop" style="min-height:34px">${ico('stop', 14)}Stop</button></div>` : '';
+  const eq = `<div class="eq">${cfg.channels.map((c, i) => `<div><span class="val num">${Math.round(out[i] || 0)}</span><span class="col"><i style="height:${clamp(out[i] || 0, 0, 100)}%;background:linear-gradient(180deg,${esc(c.color)},${esc(c.color)}55);box-shadow:0 0 16px ${esc(c.color)}66"></i></span><span class="nm">${esc(c.name)}</span></div>`).join('')}</div>`;
+  const chips = [];
+  if (cfg.clouds.on) chips.push(`<button class="chip" data-act="go" data-arg="effects">Clouds${st.fx.cloud ? ' · ' + st.fx.cloud + '%' : ''}</button>`);
+  if (st.fx.storm) chips.push(`<button class="chip on" data-act="go" data-arg="effects">Storm</button>`);
+  if (cfg.moon.on) chips.push(`<button class="chip" data-act="go" data-arg="effects">Moon ${st.fx.moon}%</button>`);
+  if (st.accl.on) chips.push(`<button class="chip" data-act="go" data-arg="accl">Acclimation · day ${st.accl.day + 1}/${cfg.accl.days}</button>`);
+  if (st.fan != null) chips.push(`<button class="chip" data-act="go" data-arg="settings">Fan ${st.fan ? 'on' : 'off'}</button>`);
+  if (st.away) chips.push(`<button class="chip on" data-act="go" data-arg="effects">Away until ${esc(dayLabel(cfg.away.until))}</button>`);
+  if (st.cap < 99.5) chips.push(`<button class="chip" data-act="go" data-arg="settings">Cap ${Math.round(st.cap)}%</button>`);
+  const dt = (arg, icon, t, s) => `<button class="tile" data-act="demo" data-arg="${arg}">${ico(icon, 20, 'var(--ac)')}<span><b>${t}</b><small>${s}</small></span></button>`;
+  const demos = panel('Test & demo', `<div class="pb"><div class="demo">${dt('day', 'play', 'Demo day', 'Full day in 1 min')}${dt('sunrise', 'rise', 'Sunrise', 'Dark → peak')}${dt('sunset', 'moon', 'Sunset', 'Peak → moon')}${dt('chtest', 'bars', 'Channels', 'Each colour alone')}</div></div>`);
+  const lights = [`<div class="row"><span class="dot"></span><span class="lbl"><b>${esc(prettyName(cfg.hostname))}</b><small>This light${st.temp != null ? ' · ' + (+st.temp).toFixed(1) + '°C' : ''}</small></span>${miniEq(out, 26)}<span class="num" style="color:var(--mu);min-width:40px;text-align:right">${Math.round(avg)}%</span></div>`]
+    .concat((st.peers || []).map(p => { const ps = peerStates[p.host]; const ok = p.status === 'ok' || (ps && !ps.err);
+      return `<a class="row" href="http://${esc(p.host)}/" style="color:inherit;text-decoration:none"><span class="dot ${ok ? '' : p.status === 'waiting' ? 'warn' : 'bad'}"></span><span class="lbl"><b>${esc(ps && ps.hostname ? prettyName(ps.hostname) : p.host)}</b><small>${ok ? 'In sync' : esc(p.status)}${ps && ps.temp != null ? ' · ' + (+ps.temp).toFixed(1) + '°C' : ''} · tap to open</small></span>${ps && ps.out ? miniEq(ps.out, 26) : ''}<span class="num" style="color:var(--mu);min-width:40px;text-align:right">${ps && ps.out ? Math.round(ps.out.reduce((a, b) => a + b, 0) / ps.out.length) + '%' : ''}</span></a>`; })).join('');
+  return running + ring + stats + quick + panel('Spectrum', `<div class="pb">${eq}</div>`, `<span class="aside">${esc(prog ? prog.name : '')}</span>`)
+    + (chips.length ? `<div class="chips" style="margin-bottom:12px">${chips.join('')}</div>` : '') + tempCard() + usageCard() + demos + panel('Lights', lights + ((st.peers || []).length ? '' : `<div class="pb" style="border-top:1px solid var(--line)"><p class="hint" style="margin:0">Add your second light in Settings › Linked lights and they'll share one schedule.</p></div>`));
+};
+let hist = null, histAt = 0;
+async function loadHist() { try { hist = await api('/api/history'); histAt = Date.now(); } catch (e) {} }
+function tempCard() {
+  if (!st || (st.temp == null && !(cfg.temp && cfg.temp.pin >= 0))) return '';
+  if (!hist || Date.now() - histAt > 300000) { loadHist().then(() => { if (view === 'home') render(); }); }
+  const pts = hist ? hist.temp : [], W = 400, H = 110, L = 4, R = 4, T = 10, B = 18, lim = cfg.temp.limit || 60, fanAt = (cfg.fan && cfg.fan.onAt) || 40;
+  const vals = pts.filter(x => x != null), lo = Math.min(25, ...vals) - 2, hi = Math.max(lim + 2, ...vals);
+  const X = i => L + i / Math.max(1, HIST_N - 1) * (W - L - R), Y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B), off = HIST_N - pts.length;
+  let line = '', area = '', fan = '';
+  pts.forEach((v, k) => { if (v == null) return; const x = X(off + k), y = Y(v); line += (line ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1); });
+  if (line) area = line + `L${X(HIST_N - 1)},${H - B}L${X(off + pts.findIndex(v => v != null))},${H - B}Z`;
+  (hist ? hist.fan : []).forEach((f, k) => { if (f) fan += `<rect x="${X(off + k).toFixed(1)}" y="${H - B + 4}" width="${(W / HIST_N + .6).toFixed(1)}" height="4" fill="#5ac8fa" opacity=".7"/>`; });
+  const svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Light temperature, last 24 hours"><defs><linearGradient id="tg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffb36b" stop-opacity=".45"/><stop offset="1" stop-color="#ffb36b" stop-opacity="0"/></linearGradient></defs>
+    <line x1="${L}" x2="${W - R}" y1="${Y(lim)}" y2="${Y(lim)}" stroke="#ff8a80" stroke-dasharray="4 4" opacity=".7"/><text x="${W - R}" y="${Y(lim) - 4}" text-anchor="end" fill="#ff8a80" font-size="10.5">Dims at ${lim}°</text>
+    <line x1="${L}" x2="${W - R}" y1="${Y(fanAt)}" y2="${Y(fanAt)}" stroke="#5ac8fa" stroke-dasharray="2 4" opacity=".5"/>
+    ${area ? `<path d="${area}" fill="url(#tg)"/><path d="${line}" fill="none" stroke="#ffb36b" stroke-width="2.2" stroke-linejoin="round"/>` : `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#8794a6" font-size="12">${st.temp == null ? 'No reading yet. Check the sensor wiring.' : 'Collecting… the graph fills in every 5 minutes'}</text>`}${fan}</svg>`;
+  return panel('Light temperature', `<div class="pb"><div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px"><span class="num" style="font-size:34px;font-weight:300">${st.temp != null ? (+st.temp).toFixed(1) : '–'}<small style="font-size:15px;color:var(--mu)">°C</small></span><span class="mu">${vals.length ? `24 h range ${Math.min(...vals).toFixed(0)}–${Math.max(...vals).toFixed(0)}°` : ''}</span></div>${svg}
+    <div class="kv"><span>Fan ${st.fan == null ? 'not set up' : st.fan ? '<b style="color:#5ac8fa">running</b>' : 'off'}${cfg.fan ? ' · ' + ({ auto: 'Auto', on: 'Always on', off: 'Off' }[cfg.fan.mode] || '') : ''}</span><span>blue strip = fan on</span></div></div>`, `<span class="aside">Last 24 h</span>`);
+}
+const HIST_N = 288;
+let stats = null, statsAt = 0;
+async function loadStats() { try { stats = await api('/api/stats'); statsAt = Date.now(); } catch (e) {} }
+function usageCard() {
+  if (!stats || Date.now() - statsAt > 600000) { if (!usageCard.busy) { usageCard.busy = 1; loadStats().then(() => { usageCard.busy = 0; if (view === 'home') render(); }); } if (!stats) return ''; }
+  const days = (stats.days || []).slice(), hasW = cfg.channels.some(c => c.watts > 0), price = +(localStorage.getItem('kwhPrice') || 0.17);
+  const today = days[0] || { wh: 0, dose: [] }, dsum = d => (d.dose || []).reduce((a, b) => a + b, 0);
+  const n = 14, rows = days.slice(0, n).reverse(), val = d => hasW ? d.wh / 1000 : dsum(d), mx = Math.max(0.001, ...rows.map(val));
+  const W = 400, H = 70, bw = W / n;
+  const bars = rows.map((d, i) => { const h = val(d) / mx * (H - 16), x = (n - rows.length + i) * bw; return `<rect x="${(x + 3).toFixed(1)}" y="${(H - 14 - h).toFixed(1)}" width="${(bw - 6).toFixed(1)}" height="${Math.max(1, h).toFixed(1)}" rx="3" fill="${i === rows.length - 1 ? 'var(--ac)' : 'rgba(120,160,220,.35)'}"/>`; }).join('');
+  const svg = `<svg class="chart" viewBox="0 0 ${W} ${H + 4}" role="img" aria-label="Last 14 days">${bars}<text x="0" y="${H - 1}" fill="#8794a6" font-size="10">${rows.length ? dayLabel(rows[0].day) : ''}</text><text x="${W}" y="${H - 1}" text-anchor="end" fill="#8794a6" font-size="10">Today</text></svg>`;
+  const k30 = days.slice(0, 30).reduce((a, d) => a + d.wh, 0) / 1000;
+  const head = hasW ? `<div class="ustat num"><div><b>${(today.wh / 1000).toFixed(2)}</b>kWh today</div><div><b>${k30.toFixed(1)}</b>kWh · ${days.length < 30 ? days.length + ' days' : '30 days'}</div><div><b>$${(k30 * price).toFixed(2)}</b><button class="lnk" data-act="kwhPrice">at $${price}/kWh</button></div></div>`
+    : `<p class="hint" style="margin:0 0 8px">Bars show daily light dose. Add watts to see energy and cost.</p>`;
+  const dmax = Math.max(0.01, ...cfg.channels.map((_, i) => today.dose[i] || 0));
+  const dose = cfg.channels.map((c, i) => `<div class="dose"><span><i style="background:${esc(c.color)}"></i>${esc(c.name)}</span><span class="dbar"><i style="width:${((today.dose[i] || 0) / dmax * 100).toFixed(0)}%;background:${esc(c.color)}"></i></span><b class="num">${(today.dose[i] || 0).toFixed(1)} h</b></div>`).join('');
+  const lh = stats.ledH || [], topH = Math.max(0, ...lh);
+  return panel('Energy & light', `<div class="pb">${head}${svg}
+    <h4 class="sub"><span>Light dose today</span><small>full-power hours: 1 h at 100% = 2 h at 50%</small></h4>${dose}
+    <div class="kv" style="margin-top:10px"><span>LEDs on ${Math.round(stats.onH || 0).toLocaleString()} h</span><span>busiest channel ${Math.round(topH).toLocaleString()} full-power h</span></div>
+    ${hasW ? '' : `<div class="btns" style="margin-top:10px"><button class="btn" data-act="useWatts">Use 140 W (Smatfarm 140)</button></div>`}</div>`, `<span class="aside">${hasW ? 'Energy' : 'Dose'} · 14 days</span>`);
+}
+const dayLabel = d => { if (d == null) return ''; const t = new Date(Date.UTC(1970, 0, 1) + d * 864e5); return t.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }); };
+function setGlow() { const c = st && mixRGB(st.out || []); document.documentElement.style.setProperty('--glow', c ? `rgba(${c},${(.12 + .2 * Math.min(1, (st.out.reduce((a, b) => a + b, 0) / st.out.length) / 50)).toFixed(2)})` : 'rgba(40,60,100,.12)'); }
+// ---------------------------------------------------------------- MANUAL
+const K_MIN = 6500, K_MAX = 30000, A0 = 135, SWEEP = 270;
+const kFrac = K => Math.log(K / K_MIN) / Math.log(K_MAX / K_MIN);
+const fracK = f => K_MIN * Math.pow(K_MAX / K_MIN, clamp(f, 0, 1));
+function kColor(f) {
+  const s = [[0, [255, 176, 102]], [.25, [255, 236, 214]], [.45, [214, 233, 255]], [.7, [128, 170, 255]], [1, [105, 86, 245]]];
+  for (let i = 0; i < s.length - 1; i++) if (f <= s[i + 1][0]) { const t = (f - s[i][0]) / (s[i + 1][0] - s[i][0]); return `rgb(${s[i][1].map((c, k) => Math.round(c + (s[i + 1][1][k] - c) * t)).join(',')})`; }
+  return 'rgb(105,86,245)';
+}
+function dialSVG() {
+  const cx = 150, cy = 140, r = 112, pt = d => { const a = d * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+  let segs = ''; const N = 48;
+  for (let i = 0; i < N; i++) { const [x0, y0] = pt(A0 + SWEEP * i / N), [x1, y1] = pt(A0 + SWEEP * (i + 1) / N + .4); segs += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${kColor(i / N)}" stroke-width="16" fill="none"/>`; }
+  const ticks = [6500, 10000, 15000, 20000, 30000].map(k => { const a = (A0 + SWEEP * kFrac(k)) * Math.PI / 180, x = cx + (r + 24) * Math.cos(a), y = cy + (r + 24) * Math.sin(a) + 4; return `<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" text-anchor="middle" fill="#8d9aab" font-size="11">${k / 1000}K</text>`; }).join('');
+  const f = kFrac(man.K), [kx, ky] = pt(A0 + SWEEP * f);
+  return `<svg id="dial" class="chart" viewBox="0 0 300 260" role="slider" aria-label="Colour temperature" aria-valuemin="6500" aria-valuemax="30000" aria-valuenow="${Math.round(man.K)}" tabindex="0">${segs}${ticks}
+    <circle id="knob" cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="13" fill="${kColor(f)}" stroke="#fff" stroke-width="3"/>
+    <text id="kval" x="${cx}" y="${cy - 2}" text-anchor="middle" fill="#e8edf2" font-size="40" font-weight="300" class="num">${(Math.round(man.K / 100) / 10).toFixed(1)}K</text>
+    <text x="${cx}" y="${cy + 24}" text-anchor="middle" fill="#8d9aab" font-size="13">Drag around the ring</text></svg>`;
+}
+function manualVals() { return man.mode === 'kelvin' ? kelvinMix(man.K, man.I) : man.v.slice(); }
+VIEWS.manual = () => {
+  if (!cfg) return '';
+  if (!man.v.length) man.v = (st && st.out ? st.out.map(x => Math.round(x / Math.max(.01, (st.cap || 100) / 100))) : cfg.channels.map(() => 0));
+  const holdOpts = [[30, '30 min'], [60, '1 h'], [120, '2 h'], [0, 'Until resumed']];
+  const v = manualVals();
+  const mix = `<div class="mix" style="margin-top:12px">${v.map((x, i) => x > 0 ? `<span style="flex:${x};background:${esc(cfg.channels[i].color)}"></span>` : '').join('')}</div>`;
+  const allOther = chTypes().every(t => t === 'other');
+  const body = man.mode === 'kelvin'
+    ? `<div class="pb">${dialSVG()}<label class="fld" style="margin-top:6px"><span style="display:flex;justify-content:space-between">Intensity <b class="num" id="ival" style="color:var(--tx)">${man.I}%</b></span><input type="range" min="0" max="100" value="${man.I}" data-in="manI"></label>${mix}${allOther ? '<p class="hint">Set each channel\'s colour type in Settings so Kelvin can pick the right mix.</p>' : ''}</div>`
+    : `<div class="pb">${cfg.channels.map((c, i) => `<label class="fld" style="margin-bottom:6px"><span style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:8px"><span class="sw" style="background:${esc(c.color)}"></span>${esc(c.name)}</span><b class="num" id="cv${i}" style="color:var(--tx)">${Math.round(man.v[i] || 0)}%</b></span><input type="range" min="0" max="100" value="${man.v[i] || 0}" data-in="manCh" data-arg="${i}"></label>`).join('')}</div>`;
+  return `<div class="sub"><button class="back" data-act="go" data-arg="home">${ico('back', 20)}Home</button></div>
+    <div style="margin-bottom:12px">${seg([['kelvin', 'Kelvin'], ['channels', 'Channels']], man.mode, 'manMode')}</div>
+    ${panel('', body)}
+    ${panel('Hold for', `<div class="pb">${seg(holdOpts, man.hold, 'manHold')}<p class="hint">Changes apply live. The schedule returns when the time is up.</p></div>`)}
+    <div class="btns"><button class="btn" data-act="saveMode">Save as mode</button><button class="btn pri" data-act="resume">Resume schedule</button></div>`;
+};
+let manTimer = null;
+function sendManual() {
+  clearTimeout(manTimer);
+  manTimer = setTimeout(() => api('/api/override', { v: manualVals(), minutes: man.hold, fade: 1.5 }).then(poll).catch(e => toast('Failed: ' + e.message)), 180);
+}
+function bindDial() {
+  const d = $('#dial'); if (!d) return;
+  const setFromEvent = e => {
+    const r = d.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 300 - 150, y = (e.clientY - r.top) / r.height * 260 - 140;
+    let a = Math.atan2(y, x) * 180 / Math.PI; a = ((a - A0) % 360 + 360) % 360; if (a > SWEEP) a = a > SWEEP + 45 ? 0 : SWEEP;
+    man.K = Math.round(fracK(a / SWEEP) / 100) * 100; updDial(); sendManual();
+  };
+  d.addEventListener('pointerdown', e => { d.setPointerCapture(e.pointerId); setFromEvent(e); });
+  d.addEventListener('pointermove', e => { if (d.hasPointerCapture(e.pointerId)) setFromEvent(e); });
+  d.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') man.K = Math.min(K_MAX, man.K + 500); else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') man.K = Math.max(K_MIN, man.K - 500); else return; e.preventDefault(); updDial(); sendManual(); });
+}
+function updDial() {
+  const f = kFrac(man.K), a = (A0 + SWEEP * f) * Math.PI / 180, k = $('#knob');
+  k.setAttribute('cx', 150 + 112 * Math.cos(a)); k.setAttribute('cy', 140 + 112 * Math.sin(a)); k.setAttribute('fill', kColor(f));
+  $('#kval').textContent = (Math.round(man.K / 100) / 10).toFixed(1) + 'K'; $('#dial').setAttribute('aria-valuenow', Math.round(man.K));
+  const v = manualVals(), m = document.querySelector('.mix'); if (m) m.innerHTML = v.map((x, i) => x > 0 ? `<span style="flex:${x};background:${esc(cfg.channels[i].color)}"></span>` : '').join('');
+}
+
+// ---------------------------------------------------------------- SCHEDULE
+let work = null;   // working copy of the program being edited
+function loadEdit() { if (!cfg) return; edit.prog = clamp(edit.prog, 0, cfg.programs.length - 1); work = deep(cfg.programs[edit.prog]); work.points.sort((a, b) => a.t - b.t); edit.sel = clamp(edit.sel, 0, Math.max(0, work.points.length - 1)); }
+const CW = 400, CH = 230, PL = 30, PR = 8, PT = 10, PB = 24;
+const cx = m => PL + m / 1440 * (CW - PL - PR), cy = v => PT + (1 - v / 100) * (CH - PT - PB);
+function chartSVG() {
+  let s = `<svg id="chart" class="chart" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="24-hour schedule">`;
+  for (const v of [0, 25, 50, 75, 100]) s += `<line x1="${PL}" x2="${CW - PR}" y1="${cy(v)}" y2="${cy(v)}" stroke="rgba(255,255,255,.05)"/><text x="${PL - 8}" y="${cy(v) + 4}" text-anchor="end" fill="#8d9aab" font-size="12" class="num">${v}</text>`;
+  for (let h = 0; h <= 24; h += 6) s += `<text x="${cx(h * 60)}" y="${CH - 6}" text-anchor="middle" fill="#8d9aab" font-size="11" class="num">${['12a', '6a', '12p', '6p', '12a'][h / 6]}</text>`;
+  work.points.forEach((p, i) => s += `<line x1="${cx(p.t)}" x2="${cx(p.t)}" y1="${PT}" y2="${CH - PB}" stroke="${i === edit.sel ? '#4cc2ff' : '#1a222c'}" stroke-dasharray="${i === edit.sel ? '0' : '2 3'}" opacity="${i === edit.sel ? .45 : 1}"/>`);
+  cfg.channels.forEach((c, ch) => {
+    let d = ''; for (let m = 0; m <= 1440; m += 5) d += (m ? 'L' : 'M') + cx(m).toFixed(1) + ',' + cy(progAt(work, ch, m - shiftFor(ch))).toFixed(1);
+    if (ch === edit.ch) s += `<defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${esc(c.color)}" stop-opacity=".35"/><stop offset="1" stop-color="${esc(c.color)}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${cx(1440)},${cy(0)}L${cx(0)},${cy(0)}Z" fill="url(#gf)"/>`;
+    s += `<path d="${d}" fill="none" stroke="${esc(c.color)}" stroke-width="${ch === edit.ch ? 2.6 : 1.4}" opacity="${ch === edit.ch ? 1 : .35}" stroke-linejoin="round"/>`;
+  });
+  if (st && st.timeValid) s += `<line x1="${cx(st.minute)}" x2="${cx(st.minute)}" y1="${PT}" y2="${CH - PB}" stroke="#f5b454" stroke-width="1"/>`;
+  const col = esc(cfg.channels[edit.ch].color);
+  work.points.forEach((p, i) => { const x = cx(p.t), y = cy(p.v[edit.ch] || 0);
+    s += `<g class="handle" data-pt="${i}"><circle cx="${x}" cy="${y}" r="16" fill="transparent"/><circle cx="${x}" cy="${y}" r="${i === edit.sel ? 7 : 5.5}" fill="${i === edit.sel ? col : '#090c10'}" stroke="${i === edit.sel ? '#fff' : col}" stroke-width="2.2"/></g>`; });
+  return s + `<line id="pvline" x1="0" x2="0" y1="${PT}" y2="${CH - PB}" stroke="#4cc2ff" visibility="hidden"/></svg>`;
+}
+const t12 = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; const h = Math.floor(m / 60), mm = m % 60; return `${h % 12 || 12}:${String(mm).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+function pointStrip() {
+  return `<div class="pts" id="pts">${work.points.map((p, i) => `<button class="num ${i === edit.sel ? 'on' : ''}" data-act="ptSel" data-arg="${i}">${t12(p.t)}</button>`).join('')}</div>`;
+}
+function pointEditor() {
+  const p = work.points[edit.sel]; if (!p) return '<p class="empty">No points yet. Tap the graph to add one.</p>';
+  return `<div class="pb"><div class="tnav"><button class="btn ghost" data-act="ptShift" data-arg="-5" aria-label="5 minutes earlier">−</button>
+      <input class="f num" type="time" value="${fmtT(p.t)}" data-in="ptTime" aria-label="Point time">
+      <button class="btn ghost" data-act="ptShift" data-arg="5" aria-label="5 minutes later">+</button></div>
+    ${cfg.channels.map((c, i) => `<div class="cs"><span class="nm"><span class="sw" style="background:${esc(c.color)}"></span>${esc(c.name)}</span>
+      <input type="range" min="0" max="100" step="1" value="${p.v[i] || 0}" data-in="ptSlide" data-arg="${i}" aria-label="${esc(c.name)}" style="accent-color:${esc(c.color)}">
+      <input class="f num" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="${p.v[i] || 0}" data-in="ptVal" data-arg="${i}" id="pv${i}" aria-label="${esc(c.name)} percent"></div>`).join('')}
+    <div class="btns" style="margin-top:10px"><button class="btn ghost" data-act="ptCopyPrev" ${edit.sel ? '' : 'disabled'}>Copy previous</button><button class="btn danger ghost" data-act="ptDel" ${work.points.length < 2 ? 'disabled' : ''}>Delete point</button></div></div>`;
+}
+function simpleEditor() {
+  const sp = work.simple || { rise: 480, peak1: 630, peak2: 990, set: 1230, K: 14000, I: 80 };
+  work.simple = sp;
+  const tf = (k, l) => `<label class="fld"><span>${l}</span><input class="f num" type="time" value="${fmtT(sp[k])}" data-in="simpleT" data-arg="${k}"></label>`;
+  return `<div class="pb"><div class="grid2">${tf('rise', 'Sunrise starts')}${tf('peak1', 'Full by')}${tf('peak2', 'Starts dimming')}${tf('set', 'Dark by')}</div>
+    <label class="fld" style="margin-top:12px"><span style="display:flex;justify-content:space-between">Peak colour <b class="num" style="color:var(--tx)" id="spK">${(sp.K / 1000).toFixed(1)}K</b></span><input type="range" min="6500" max="30000" step="500" value="${sp.K}" data-in="simpleK"></label>
+    <label class="fld" style="margin-top:6px"><span style="display:flex;justify-content:space-between">Peak intensity <b class="num" style="color:var(--tx)" id="spI">${sp.I}%</b></span><input type="range" min="0" max="100" value="${sp.I}" data-in="simpleI"></label>
+    <p class="hint">Builds the points for you. Switch to Advanced to fine-tune them.</p></div>`;
+}
+function applySimple() {
+  const sp = work.simple, mix = kelvinMix(sp.K, sp.I), z = cfg.channels.map(() => 0);
+  work.points = [{ t: sp.rise, v: z.slice() }, { t: sp.peak1, v: mix.slice() }, { t: sp.peak2, v: mix.slice() }, { t: sp.set, v: z.slice() }].sort((a, b) => a.t - b.t);
+  dirty = true;
+}
+// ---- day phases: a simple day is sunrise ramp, flat daylight, sunset ramp, optional moonlight
+const vsum = p => p.v.reduce((a, b) => a + (b || 0), 0);
+function phasesOf(prog) {
+  const P = [...prog.points].sort((a, b) => a.t - b.t), n = cfg.channels.length, pk = Math.max(0, ...P.map(vsum));
+  if (!pk) return null;
+  const top = P.filter(p => vsum(p) >= pk * 0.999), full = top[0], dim = top[top.length - 1];
+  if (P.some(p => p.t > full.t && p.t < dim.t && vsum(p) < pk * 0.999)) return null;
+  const before = P.filter(p => p.t < full.t), after = P.filter(p => p.t > dim.t), cut = v => cfg.channels.map((_, i) => v[i] || 0);
+  if (before.length !== 1 || vsum(before[0]) > 0.01) return null;
+  const base = { rise: before[0].t, full: full.t, dim: dim.t, peak: cut(full.v) };
+  if (after.length === 1 && vsum(after[0]) < 0.01) return { ...base, set: after[0].t, moonEnd: null, moon: cut([]) };
+  if (after.length === 3 && vsum(after[2]) < 0.01 && after[0].v.every((x, i) => Math.abs(x - (after[1].v[i] || 0)) < 0.01))
+    return { ...base, set: after[0].t, moonEnd: after[1].t, moon: cut(after[0].v) };
+  return null;
+}
+function guessPhases(prog) {
+  const b = dayBounds(prog) || { rise: 480, set: 1200, moonEnd: null }, pk = peakVals(prog), mn = moonVals(prog);
+  return { rise: b.rise, full: Math.min(b.rise + 60, b.set - 70), dim: Math.max(b.rise + 70, b.set - 60), set: b.set, moonEnd: b.moonEnd, peak: pk, moon: b.moonEnd != null ? mn : cfg.channels.map(() => 0) };
+}
+function buildPhases(ph) {
+  const z = cfg.channels.map(() => 0), pts = [{ t: ph.rise, v: z.slice() }, { t: ph.full, v: ph.peak.slice() }, { t: ph.dim, v: ph.peak.slice() }];
+  if (ph.moonEnd != null) pts.push({ t: ph.set, v: ph.moon.slice() }, { t: ph.moonEnd, v: ph.moon.slice() }, { t: Math.min(1439, ph.moonEnd + 5), v: z.slice() });
+  else pts.push({ t: ph.set, v: z.slice() });
+  return pts;
+}
+const PH_ORDER = ['rise', 'full', 'dim', 'set', 'moonEnd'];
+function fixOrder(ph, key) {   // keep times in order, 10 min apart, pushing the neighbours along
+  const ks = PH_ORDER.filter(k => ph[k] != null), i = ks.indexOf(key);
+  for (let j = i + 1; j < ks.length; j++) ph[ks[j]] = Math.max(ph[ks[j]], ph[ks[j - 1]] + 10);
+  for (let j = i - 1; j >= 0; j--) ph[ks[j]] = Math.min(ph[ks[j]], ph[ks[j + 1]] - 10);
+  ks.forEach(k => ph[k] = clamp(ph[k], 0, 1430));
+}
+// The whole day as one shape, coloured by the mix at each hour.
+let tipT;
+let dayBig = { w: 400, h: 300 };
+let dayGeo = { W: 400, H: 180, L: 30, R: 8, T: 30, B: 22 };
+const geoMin = (clientX, r) => { const g = dayGeo; return ((clientX - r.left) / r.width * g.W - g.L) / (g.W - g.L - g.R) * 1440; };
+function dayArea(prog, big = false) {
+  // Absolute 0–100% scale: the shape is the strongest channel at each moment.
+  const W = big ? Math.max(280, dayBig.w) : 400, H = big ? Math.max(180, dayBig.h) : 180, L = big ? 34 : 30, R = big ? 12 : 8, T = big ? 38 : 30, B = big ? 26 : 22, N = 96, X = m => L + m / 1440 * (W - L - R);
+  if (big || !edit.big) dayGeo = { W, H, L, R, T, B };
+  const sums = [], cols = []; for (let k = 0; k <= N; k++) { const v = schedVals(prog, k * 1440 / N); sums.push(Math.max(...v)); cols.push(mixRGB(v)); }
+  const pk = 100, Y = s => T + (1 - clamp(s, 0, 100) / 100) * (H - T - B);
+  let d = ''; sums.forEach((s, k) => d += (k ? 'L' : 'M') + X(k * 1440 / N).toFixed(1) + ',' + Y(s).toFixed(1));
+  const stops = cols.map((c, k) => `<stop offset="${(k / N).toFixed(3)}" stop-color="rgb(${c || [40, 60, 90]})" stop-opacity="${c ? (.35 + .65 * Math.sqrt(sums[k] / pk)).toFixed(2) : .15}"/>`).join('');
+  let s = `<svg id="${big || !edit.big ? 'dayArea' : 'dayAreaS'}" class="chart" viewBox="0 0 ${W} ${H}" ${big ? `style="width:${W}px;height:${H}px"` : ''} role="img" aria-label="Your light through the day"><defs><linearGradient id="dh${big ? 2 : 1}" x1="0" x2="1" y1="0" y2="0">${stops}</linearGradient>
+    <linearGradient id="dv${big ? 2 : 1}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient><mask id="dm${big ? 2 : 1}"><rect width="${W}" height="${H}" fill="url(#dv${big ? 2 : 1})"/></mask></defs>`;
+  for (const v of [0, 25, 50, 75, 100]) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(127,140,160,${v === 100 ? .28 : .1})" ${v === 100 ? 'stroke-dasharray="3 4"' : ''}/><text x="${L - 6}" y="${Y(v) + 3.5}" text-anchor="end" fill="#6b7889" font-size="${big ? 12 : 10}">${v}</text>`;
+  for (let h = 0; h <= 24; h += big ? 3 : 6) s += `<line x1="${X(h * 60)}" x2="${X(h * 60)}" y1="${T}" y2="${H - B}" stroke="rgba(127,140,160,.12)"/><text x="${clamp(X(h * 60), 14, W - 14)}" y="${H - 6}" text-anchor="middle" fill="#6b7889" font-size="${big ? 12 : 11}">${(h % 12 || 12) + (h % 24 < 12 ? 'a' : 'p')}</text>`;
+  if (big) cfg.channels.forEach((c, ch) => { let cd = ''; for (let k = 0; k <= N; k++) { const v = progAt(prog, ch, k * 1440 / N - shiftFor(ch)); cd += (k ? 'L' : 'M') + X(k * 1440 / N).toFixed(1) + ',' + (T + (1 - v / 100) * (H - T - B)).toFixed(1); } s += `<path d="${cd}" fill="none" stroke="${esc(c.color)}" stroke-width="1.8" opacity=".8"/>`; });
+  s += `<path d="${d}L${X(1440)},${H - B}L${X(0)},${H - B}Z" fill="url(#dh${big ? 2 : 1})" mask="url(#dm${big ? 2 : 1})"/><path d="${d}" fill="none" stroke="url(#dh${big ? 2 : 1})" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const ph = phasesOf(prog);
+  if (ph) [['rise', 'rise', '#ffcf7a'], ['set', 'moon', '#a9c1ff']].concat(ph.moonEnd != null ? [['moonEnd', 'off', '#7d8aa0']] : []).forEach(([k, ic, c]) =>
+    s += `<g transform="translate(${(clamp(X(ph[k]), 10, W - 10) - 8).toFixed(1)},2)">${ICON[ic].replace(/<(path|circle|rect)/g, `<$1 stroke="${c}" fill="none" stroke-width="1.8" stroke-linecap="round" transform="scale(.67)"`)}</g>`);
+  if (ph) {   // drag handles on the ramp points
+    const lv = vals => Y(Math.max(...cfg.channels.map((_, i) => vals[i] || 0))), base = H - B;
+    const hs = [['rise', base, '#ffcf7a'], ['full', lv(ph.peak), '#ffb36b'], ['dim', lv(ph.peak), '#ffb36b'], ['set', ph.moonEnd != null ? lv(ph.moon) : base, '#a9c1ff']].concat(ph.moonEnd != null ? [['moonEnd', lv(ph.moon), '#7d8aa0']] : []);
+    hs.forEach(([k, y, c]) => { const x = X(ph[k]), on = edit.drag === k;
+      s += `<g class="dh" data-ph="${k}"><circle cx="${x}" cy="${y}" r="20" fill="transparent"/><circle cx="${x}" cy="${y}" r="${on ? 9 : 6.5}" fill="#06101b" stroke="${c}" stroke-width="${on ? 3.5 : 2.5}"/></g>`;
+      if (on) { const lvl = k === 'full' || k === 'dim' ? Math.max(...ph.peak) : (k === 'set' || k === 'moonEnd') && ph.moonEnd != null ? Math.max(...ph.moon) : null, lab = t12(ph[k]) + (lvl != null ? ' · ' + Math.round(lvl) + '%' : ''), w = lab.length * 6.6 + 16;
+        const tx = clamp(x, L + w / 2, W - w / 2), ty = Math.max(14, y - 18); s += `<rect x="${tx - w / 2}" y="${ty - 13}" width="${w}" height="20" rx="10" fill="#fff"/><text x="${tx}" y="${ty + 1}" text-anchor="middle" fill="#06101b" font-size="11.5" font-weight="700">${lab}</text>`; } });
+  }
+  if (st && st.timeValid) s += `<line x1="${X(st.minute)}" x2="${X(st.minute)}" y1="${T - 4}\" y2="${H - B}" stroke="#fff" stroke-opacity=".55" stroke-dasharray="2 3"/><circle cx="${X(st.minute)}" cy="${Y(Math.max(...schedVals(prog, st.minute)))}" r="4.5" fill="#fff"/>`;
+  if (big) s += `<line id="scrubLine" x1="0" x2="0" y1="${T - 4}" y2="${H - B}" stroke="#5ac8fa" stroke-width="1.5" visibility="hidden"/>`;
+  return s + `<line id="pvline" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="#5ac8fa" visibility="hidden"/></svg>`;
+}
+const miniEq = (v, h = 34) => `<span class="meq" style="height:${h}px">${cfg.channels.map((c, i) => `<i style="height:${Math.max(4, clamp(v[i] || 0, 0, 100))}%;background:${esc(c.color)}"></i>`).join('')}</span>`;
+const tbox = (k, v) => `<input class="f num tb" type="time" value="${fmtT(v)}" data-in="phT" data-arg="${k}">`;
+const fmtP = x => (x < 10 ? +(+x).toFixed(2) : +(+x).toFixed(1)) + '%';
+function chSliders(v, act, idp, max = 100, step = 0.5) {
+  return cfg.channels.map((c, i) => `<div class="cs"><span class="nm"><span class="sw" style="background:${esc(c.color)}"></span>${esc(c.name)}</span>
+    <input type="range" min="0" max="${max}" step="${step}" value="${v[i] || 0}" data-in="${act}" data-arg="${i}" style="accent-color:${esc(c.color)}" aria-label="${esc(c.name)}"><b class="num" id="${idp}${i}" style="text-align:right">${fmtP(v[i] || 0)}</b></div>`).join('');
+}
+// ---------------------------------------------------------------- remote access settings
+let cloudPassDraft = '';
+const CLOUD_ST = { 2: ['ok', 'Connected. Reachable from anywhere.'], 1: ['warn', 'Connecting…'], 0: ['warn', 'Off'], '-100': ['bad', 'Can’t reach the broker. Check the address, or turn off the certificate check below.'], '-4': ['bad', 'Wrong user name or password.'], '-5': ['bad', 'The broker refused this login.'] };
+function cloudPanel() {
+  const c = cfg.cloud || {}, set = !!c.host, sv = st && st.cloud != null ? st.cloud : 1, [cls, txt] = CLOUD_ST[c.on ? sv : 0] || ['bad', 'Error ' + sv];
+  const steps = `<ol class="steps"><li>Make a free account at <b>emqx.com</b> › Cloud › create a <b>Serverless</b> deployment and keep the spend limit at <b>0</b> (free).</li><li>In the deployment, open <b>Access Control › Authentication</b> and add a user name and password.</li><li>Copy the <b>Address</b> from its Overview and enter it all below.</li></ol>`;
+  return panel('Remote access', `<div class="pb"><p class="hint" style="margin:0 0 10px">Control your lights away from home, free, through a cloud message service. The light connects out to it, so nothing is opened on your router.</p>
+    ${set ? `<div class="row" style="padding:0 0 10px"><span class="lbl"><b><span class="dot ${cls}" style="display:inline-block;margin-right:6px"></span>${c.on ? txt : 'Off'}</b><small>${esc(c.host)}</small></span>${sw(!!c.on, 'cloudOff', 'Remote access')}</div>` : steps}
+    <div class="grid2"><label class="fld" style="grid-column:1/-1"><span>Broker address</span><input class="f" id="clHost" value="${esc(c.host || '')}" placeholder="xxxxxx.ala.us-east-1.emqxsl.com" autocapitalize="off" autocorrect="off"></label>
+    <label class="fld"><span>User name</span><input class="f" id="clUser" value="${esc(c.user || '')}" autocapitalize="off" autocorrect="off"></label>
+    <label class="fld"><span>Password</span><input class="f" id="clPass" type="password" placeholder="${c.hasPass ? 'Saved' : ''}" autocomplete="new-password"></label></div>
+    <div class="btns" style="margin-top:10px"><button class="btn pri" data-act="cloudSave">${set ? 'Save' : 'Turn on'}</button>${set ? '<button class="btn" data-act="cloudCode">Copy phone setup code</button>' : ''}</div>
+    ${set ? `<p class="hint">On your phone, open the remote app and paste the setup code. ${cloudPassDraft ? 'It includes the password.' : 'Type the password again above and Save first if you want it included in the code.'}</p>
+    <div class="row" style="padding:6px 0 0"><span class="lbl"><b>Check the broker's certificate</b><small>Keep on. Turn off only if it can't connect.</small></span>${sw(c.check !== false, 'cloudCheck', 'Check certificate')}</div>` : ''}</div>`);
+}
+// ---------------------------------------------------------------- templates, history, sharing
+const MOONMIX = { royal: 2, blue: 1.5, violet: 0.8, uv: 0, white: 0, cyan: 0.3, green: 0, red: 0, other: 1 };
+const TEMPLATES = [
+  { name: 'SPS growth', sub: '10 h light · 2 h ramps · Blue Plus at 70%', look: 'Blue Plus', pk: 70, ramp: 120, day: 600 },
+  { name: 'Mixed reef', sub: '9 h light · 1.5 h ramps · Balanced 14K at 60%', look: 'Balanced 14K', pk: 60, ramp: 90, day: 540 },
+  { name: 'LPS & soft', sub: '8 h light · 1 h ramps · gentle at 45%', look: 'LPS & Soft', pk: 45, ramp: 60, day: 480 },
+  { name: 'Fish-only display', sub: '8 h light · 1 h ramps · Balanced at 35%', look: 'Balanced 14K', pk: 35, ramp: 60, day: 480 },
+  { name: 'New tank, gentle', sub: '7 h light · 1 h ramps · 30%, for a cycling tank', look: 'AB+ Style', pk: 30, ramp: 60, day: 420 }];
+function tplPhases(t) {
+  const cur = phasesOf(work), rise = cur ? cur.rise : 600, raw = byType(LOOKS.find(l => l.name === t.look).m), mx = Math.max(...raw) || 1;
+  const set = Math.min(rise + t.day, 1380), moonEnd = Math.min(set + 120, 1435);
+  return { rise, full: rise + t.ramp, dim: set - t.ramp, set, moonEnd, peak: raw.map(x => Math.round(x / mx * t.pk * 2) / 2), moon: byType(MOONMIX) };
+}
+let versions = null;
+async function loadVersions() { try { versions = (await api('/api/versions')).versions; } catch (e) { versions = []; } if (view === 'schedule' && edit.menu) render(); }
+const verDate = ts => ts ? new Date(ts * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'before the clock was set';
+function optPanel() {
+  const b = (a, arg, t) => `<button class="btn" data-act="${a}" ${arg != null ? `data-arg="${arg}"` : ''}>${t}</button>`;
+  const tpls = TEMPLATES.map((t, i) => `<button class="row tpl" data-act="tplUse" data-arg="${i}"><span class="lbl"><b>${t.name}</b><small>${t.sub}</small></span>${miniEq(tplPhases(t).peak, 30)}</button>`).join('');
+  const vers = versions == null ? '<p class="hint" style="margin:0">Loading…</p>' : versions.length ? versions.map(v => `<div class="row"><span class="lbl"><b>${verDate(v.ts)}</b><small>${v.names.map(esc).join(' · ')}</small></span><button class="btn" data-act="verUse" data-arg="${v.i}" style="min-height:34px">Restore</button></div>`).join('') : '<p class="hint" style="margin:0">Nothing yet. Each time you save, the version before it is kept here (the last 5).</p>';
+  return panel('This program', `<div class="pb"><div class="btns">${b('progAct', 1, 'Copy as new')}${b('progAct', 2, 'Rename')}${b('progAct', 3, 'Delete')}</div><div class="btns" style="margin-top:8px">${b('progShare', null, 'Share code')}${b('progImport', null, 'Add from code')}</div></div>`)
+    + panel('Start from a template', `<p class="hint" style="margin:0 16px 6px">Loads into “${esc(work.name)}” at your current sunrise. Nothing changes until you Save.</p>${tpls}`)
+    + panel('Earlier versions', `<div class="pb">${vers}</div>`, `<span class="aside">Last 5 saves</span>`);
+}
+function shareCode(obj) {
+  const code = 'REEF1:' + btoa(unescape(encodeURIComponent(JSON.stringify({ ...obj, ty: chTypes() })))).replace(/=+$/, '');
+  if (navigator.clipboard && isSecureContext) navigator.clipboard.writeText(code).then(() => toast('Code copied. Paste it in a message.'), () => prompt('Copy this code', code));
+  else prompt('Copy this code and send it', code);
+}
+function readCode() {
+  const c = prompt('Paste a REEF1 code'); if (!c) return null;
+  try { const d = JSON.parse(decodeURIComponent(escape(atob(c.trim().replace(/^REEF1:/, ''))))); if (!d || !d.k) throw 0; return d; } catch (e) { toast('That code didn’t work'); return null; }
+}
+function mapTypes(v, ty) {   // match the sender's channels to yours by LED type
+  if (!ty) return cfg.channels.map((_, i) => v[i] || 0);
+  const used = new Set();
+  return chTypes().map((t, i) => { let j = ty.findIndex((x, k) => x === t && !used.has(k)); if (j < 0) j = ty.findIndex(x => x === t); if (j < 0) return ty.length === cfg.channels.length ? v[i] || 0 : 0; used.add(j); return v[j] || 0; });
+}
+VIEWS.schedule = () => {
+  if (!cfg) return '';
+  if (!work) loadEdit();
+  edit.simple = false;
+  const ph = edit.ph = phasesOf(work);
+  const progs = cfg.programs.map((p, i) => `<option value="${i}" ${i === edit.prog ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+  const top = `<div style="display:flex;gap:8px;margin-bottom:12px"><select class="f" style="flex:1;min-height:44px;font-weight:600" data-in="progSel" aria-label="Program">${progs}</select><button class="btn ${edit.menu ? 'pri' : ''}" data-act="progMenu" style="min-height:44px">Options</button></div>` + (edit.menu ? optPanel() : '');
+  const area = panel('Light through the day · %', `<div class="pb" style="padding:6px 10px 6px">${dayArea(work)}${ph ? '<p class="hint" style="margin:2px 6px 4px;text-align:center">Drag dots sideways for time, up or down for brightness. Tap the graph for full screen.</p>' : ''}</div>`, `<button class="gexp" data-act="bigOpen" aria-label="Open the graph full screen">${ico('expand', 16)}</button>`);
+  let phases;
+  if (ph) {
+    const mx = Math.max(...ph.peak), mm = Math.max(...ph.moon);
+    const row = (ic, col, title, sub, right, body = '', key = '') => `<div class="phr"><span class="phi" style="color:${col}">${ico(ic, 20, col)}</span><div class="phb"><b>${title}</b><div class="tpair">${sub}</div></div>${right}</div>${body}`;
+    phases = panel('Your day', row('rise', '#ffcf7a', 'Sunrise', `${tbox('rise', ph.rise)}<span>→</span>${tbox('full', ph.full)}`, '')
+      + row('sun', '#ffb36b', 'Daylight', `<span class="mu num">${t12(ph.full)} – ${t12(ph.dim)}</span>`, `<button class="spec" data-act="phOpen" data-arg="peak">${miniEq(ph.peak)}<span class="num" id="phSpec">${Math.round(mx)}%</span></button>`,
+        edit.open === 'peak' ? `<div class="phx"><label class="fld"><span style="display:flex;justify-content:space-between">Brightness (strongest channel) <b class="num" id="phBv" style="color:var(--tx)">${Math.round(mx)}%</b></span><input type="range" min="1" max="100" value="${Math.round(mx)}" data-in="phBright" data-arg="peak"></label><label class="fld" style="margin-top:8px"><span style="display:flex;justify-content:space-between">Colour <b class="num" id="phKv" style="color:var(--tx)">${((estKelvin(ph.peak) || 14000) / 1000).toFixed(1)}K</b></span><input class="kslide" type="range" min="8000" max="25000" step="250" value="${clamp(estKelvin(ph.peak) || 14000, 8000, 25000)}" data-in="phK"><span class="kends"><span>Whiter</span><span>Bluer</span></span></label><div style="height:8px"></div>${chSliders(ph.peak, 'phCh', 'pk')}<p class="hint">Or pick a spectrum in Modes and tap “Use for my day”.</p></div>` : '')
+      + row('moon', '#ffb36b', 'Sunset', `${tbox('dim', ph.dim)}<span>→</span>${tbox('set', ph.set)}`, '')
+      + row('moon', '#a9c1ff', ph.moonEnd != null ? 'Moonlight until' : 'Moonlight', ph.moonEnd != null ? tbox('moonEnd', ph.moonEnd) : '<span class="mu">Off</span>',
+        `<span style="display:flex;align-items:center;gap:10px">${ph.moonEnd != null ? `<button class="spec" data-act="phOpen" data-arg="moon">${miniEq(ph.moon.map(x => x * 8))}<span class="num">${fmtP(mm)}</span></button>` : ''}${sw(ph.moonEnd != null, 'phMoonTog', 'Moonlight')}</span>`,
+        edit.open === 'moon' && ph.moonEnd != null ? `<div class="phx">${chSliders(ph.moon, 'phMoon', 'mn', 20, 0.05)}<p class="hint">Fine steps of 0.05% for a soft glow. 1–5% of blue is plenty.</p></div>` : '')
+      + `<div class="phr" style="opacity:.6"><span class="phi">${ico('off', 20)}</span><div class="phb"><b>Night</b><div class="tpair"><span class="mu num">${t12(ph.moonEnd != null ? Math.min(1439, ph.moonEnd + 5) : ph.set)} – ${t12(ph.rise)}</span></div></div></div>`);
+  } else {
+    phases = panel('Your day', `<div class="pb"><p class="hint" style="margin:0 0 10px">This program has a custom shape, so edit it point by point below. Or turn it into a simple sunrise, daylight, sunset and moonlight day.</p><div class="btns"><button class="btn" data-act="phMake">Make it a simple day</button></div></div>`);
+  }
+  const chs = cfg.channels.map((c, i) => `<button class="chip ${i === edit.ch ? 'on' : ''}" data-act="chSel" data-arg="${i}"><span class="sw" style="background:${esc(c.color)}"></span>${esc(c.name)}</button>`).join('');
+  const stag = cfg.stagger.on ? `<div class="vals" style="padding:0 16px 14px">${cfg.channels.map((c, i) => `<label><span>${esc(c.name)} (min)</span><input class="f num" type="number" step="5" min="-240" max="240" value="${cfg.stagger.offsets[i] || 0}" data-in="stagOff" data-arg="${i}"></label>`).join('')}</div>` : '';
+  const fine = edit.fine || !ph;
+  const more = `<section class="panel"><button class="disc" data-act="fineTog">${ico('bars', 18, 'var(--ac)')}<span>Fine-tune points <small>${work.points.length} points · curves · stagger</small></span><span class="chev ${fine ? 'up' : ''}">›</span></button>
+    ${fine ? `<div class="pb" style="padding-top:0">${chartSVG()}</div><div class="chips" style="padding:0 16px 8px">${chs}</div><p class="hint" style="margin:0 16px 12px">Tap the graph to add a point. Drag a dot to move it.</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px 10px"><b style="font-size:14px">Points · ${work.points.length} of ${cfg.maxPoints || 48}</b><button class="btn" data-act="ptAdd" style="min-height:34px">${ico('plus', 16)}Add</button></div>${pointStrip()}
+      <div style="border-top:1px solid var(--line)">${pointEditor()}</div>
+      <div class="pb" style="border-top:1px solid var(--line)"><span class="hint" style="display:block;margin:0 0 8px">Transitions</span>${seg([['linear', 'Linear'], ['smooth', 'Smooth'], ['natural', 'Natural']], work.curve || 'smooth', 'curve')}</div>
+      <div class="row"><span class="lbl"><b>Stagger by channel</b><small>Start some colours earlier, e.g. blues before whites</small></span>${sw(cfg.stagger.on, 'stagger', 'Stagger by channel')}</div>${stag}` : ''}</section>`;
+  const bar = `<div class="savebar"><button class="btn" data-act="preview">${demo ? ico('stop', 14) + 'Stop' : ico('play', 15) + 'Preview'}</button><button class="btn" data-act="revert" ${dirty ? '' : 'disabled'}>Revert</button><button class="btn pri" data-act="saveProg" ${dirty ? '' : 'disabled'}>${dirty ? 'Save changes' : 'Saved'}</button></div>`;
+  const full = edit.big ? `<div class="gfull"><div class="gbar"><div><b>${esc(work.name)}</b><small>Drag dots to edit · touch to read levels</small></div><button class="btn pri" data-act="bigClose">Done</button></div>
+    <div class="gwrap" id="gwrap"><div class="stip" id="scrub" hidden></div></div></div>` : '';
+  return top + area + phases + more + bar + full;
+};
+function phApply(ph) { work.points = buildPhases(ph); dirty = true; }
+function phLive() { const a = $('#dayArea'); if (a) a.outerHTML = dayArea(work, edit.big); enableSave(); const b = document.querySelector('[data-act=saveProg]'); if (b) b.textContent = 'Save changes'; }
+
+function addPointAt(at) {
+  if (work.points.length >= (cfg.maxPoints || 48)) return toast('That program is full');
+  at = ((at % 1440) + 1440) % 1440;
+  if (work.points.some(x => x.t === at)) { edit.sel = work.points.findIndex(x => x.t === at); return render(); }
+  work.points.push({ t: at, v: cfg.channels.map((_, i) => Math.round(progAt(work, i, at))) });
+  work.points.sort((a, b) => a.t - b.t); edit.sel = work.points.findIndex(x => x.t === at); dirty = true; render();
+  toast('Point added at ' + t12(at));
+}
+function bindDay() {
+  const svg = $('#dayArea'); if (!svg || !edit.ph) return;
+  svg.addEventListener('pointerdown', e => {
+    const g = e.target.closest('[data-ph]'), r = svg.getBoundingClientRect();
+    if (!g) {
+      if (!edit.big) { edit.big = true; render(); return; }
+      e.preventDefault();
+      const H = +svg.getAttribute('viewBox').split(' ')[3];
+      const scrub = ev => { const m = Math.round(clamp(geoMin(ev.clientX, r), 0, 1439)), x = dayGeo.L + m / 1440 * (dayGeo.W - dayGeo.L - dayGeo.R), l = $('#scrubLine');
+        if (l) { l.setAttribute('x1', x); l.setAttribute('x2', x); l.setAttribute('visibility', 'visible'); }
+        const v = schedVals(work, m), tip = $('#scrub'); clearTimeout(tipT); tip.hidden = false; tip.classList.remove('fade');
+        tip.innerHTML = `<b class="num">${t12(m)}</b>${cfg.channels.map((c, i) => `<span><i style="background:${esc(c.color)}"></i>${esc(c.name)}<b class="num">${+v[i].toFixed(1)}%</b></span>`).join('')}`;
+        const gw = $('#gwrap').getBoundingClientRect(), px = ev.clientX - gw.left, tw = tip.offsetWidth; tip.style.left = clamp(px + (px > gw.width / 2 ? -tw - 14 : 14), 4, gw.width - tw - 4) + 'px'; };
+      const stop = () => { tipT = setTimeout(() => { const t = $('#scrub'), l = $('#scrubLine'); if (t) t.classList.add('fade'); if (l) l.setAttribute('visibility', 'hidden'); tipT = setTimeout(() => { const t2 = $('#scrub'); if (t2) t2.hidden = true; }, 300); }, 1500); window.removeEventListener('pointermove', scrub); window.removeEventListener('pointerup', stop); window.removeEventListener('pointercancel', stop); };
+      scrub(e); window.addEventListener('pointermove', scrub); window.addEventListener('pointerup', stop); window.addEventListener('pointercancel', stop); return;
+    }
+    e.preventDefault(); edit.drag = g.dataset.ph;
+    // Lock to the first clear direction: sideways moves the time, up/down sets the level.
+    const k = edit.drag, x0 = e.clientX, y0 = e.clientY, canV = k === 'full' || k === 'dim' || ((k === 'set' || k === 'moonEnd') && edit.ph.moonEnd != null); let axis = null;
+    const move = ev => {
+      if (!axis) { const dx = Math.abs(ev.clientX - x0), dy = Math.abs(ev.clientY - y0); if (Math.max(dx, dy) < 6) return; axis = canV && dy > dx ? 'v' : 'h'; }
+      const ph = edit.ph;
+      if (axis === 'h') { const m = Math.round(clamp(geoMin(ev.clientX, r), 0, 1430) / 5) * 5; if (m === ph[k]) return; ph[k] = m; fixOrder(ph, k); }
+      else { const g = dayGeo, y = (ev.clientY - r.top) / r.height * g.H, lvl = Math.round(clamp((1 - (y - g.T) / (g.H - g.T - g.B)) * 100, 0, 100));
+        const key = k === 'full' || k === 'dim' ? 'peak' : 'moon', arr = ph[key], mx = Math.max(...arr);
+        if (key === 'peak' && lvl < 1) return; ph[key] = mx > 0 ? arr.map(v => Math.round(v * lvl / mx * 2) / 2) : arr.map(() => lvl); }
+      phApply(ph); $('#dayArea').outerHTML = dayArea(work, edit.big); enableSave(); };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); edit.drag = null; render(); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    $('#dayArea').outerHTML = dayArea(work, edit.big);
+  });
+}
+function bindChart() {
+  const svg = $('#chart'); if (!svg || edit.simple) return;
+  let drag = null;
+  const toSvg = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * CW, (e.clientY - r.top) / r.height * CH]; };
+  svg.addEventListener('pointerdown', e => {
+    const g = e.target.closest('[data-pt]');
+    if (!g) { const [x] = toSvg(e); if (x < PL) return; addPointAt(Math.round(clamp((x - PL) / (CW - PL - PR) * 1440, 0, 1439) / 5) * 5); return; }
+    const i = +g.dataset.pt; edit.sel = i; drag = { i, moved: false }; svg.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!drag) return; const [x, y] = toSvg(e), p = work.points[drag.i];
+    const sorted = work.points, prev = sorted[drag.i - 1], next = sorted[drag.i + 1];
+    let t = Math.round(clamp((x - PL) / (CW - PL - PR) * 1440, 0, 1439) / 5) * 5;
+    if (prev) t = Math.max(t, prev.t + 5); if (next) t = Math.min(t, next.t - 5);
+    p.t = clamp(t, 0, 1439); p.v[edit.ch] = Math.round(clamp((1 - (y - PT) / (CH - PT - PB)) * 100, 0, 100));
+    drag.moved = true; dirty = true;
+    $('#chart').outerHTML = chartSVG(); bindChart.svgSwap = true; rebindChartAfterSwap(e.pointerId);
+  });
+  const end = () => { if (drag) { drag = null; render(); } };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  svg._drag = () => drag; svg._setDrag = d => drag = d;
+}
+// Re-attach after the SVG is redrawn mid-drag so the drag continues.
+function rebindChartAfterSwap(pid) {
+  const svg = $('#chart'); const i = edit.sel; bindChart(); svg._setDrag({ i, moved: true });
+  try { svg.setPointerCapture(pid); } catch (e) {}
+}
+// ---------------------------------------------------------------- looks & demos
+// Peak = the brightest point of the running program; Moonlight = its dimmest lit point at night.
+function curProg() { return (st && cfg.programs[st.program]) || cfg.programs[0]; }
+function peakVals(prog = curProg()) {
+  let best = null; prog.points.forEach(p => { const s = p.v.reduce((a, b) => a + (b || 0), 0); if (!best || s > best.s) best = { s, v: p.v }; });
+  return best && best.s > 0 ? cfg.channels.map((_, i) => best.v[i] || 0) : kelvinMix(14000, 70);
+}
+function moonVals(prog = curProg()) {
+  const pk = peakVals(prog), pks = pk.reduce((a, b) => a + b, 0);
+  let best = null; prog.points.forEach(p => { const s = p.v.reduce((a, b) => a + (b || 0), 0); if (s > 0 && s < pks * 0.25 && (!best || s < best.s)) best = { s, v: p.v }; });
+  if (best) return cfg.channels.map((_, i) => best.v[i] || 0);
+  const v = cfg.channels.map(() => 0); v[cfg.moon.ch || 0] = Math.max(1, cfg.moon.max || 3); return v;
+}
+let demo = null;   // { name, stop }
+async function runDemo(name, durMs, valsAt, labelAt) {
+  if (demo) { demo.stop = true; await new Promise(r => setTimeout(r, 250)); }
+  const me = demo = { name, stop: false }; previewing = true; render();
+  const t0 = performance.now();
+  while (!me.stop) {
+    const f = (performance.now() - t0) / durMs; if (f >= 1) break;
+    const l = $('#pvline'); if (l && view === 'schedule') { const m = f * 1440; l.setAttribute('x1', cx(m)); l.setAttribute('x2', cx(m)); l.setAttribute('visibility', 'visible'); }
+    const lbl = labelAt ? labelAt(f) : ''; $('#status').innerHTML = `<span class="dot"></span><span class="num">${esc(lbl || name)}</span>`;
+    const rl = $('#demoLbl'); if (rl) rl.textContent = name + (lbl ? ' · ' + lbl : '');
+    await api('/api/override', { v: valsAt(f), minutes: 1, instant: true }).catch(() => {});
+    await new Promise(r => setTimeout(r, 150));
+  }
+  if (demo === me) { demo = null; previewing = false; await api('/api/override/clear', { fade: 2 }).catch(() => {}); render(); poll(); }
+}
+const DEMOS = {
+  day: () => { const prog = view === 'schedule' && work ? work : curProg(); runDemo('Demo day', 60000, f => schedVals(prog, f * 1440), f => fmtT(f * 1440)); },
+  sunrise: () => { const pk = peakVals(); runDemo('Sunrise', 20000, f => pk.map(v => v * ease(f, 'natural')), f => Math.round(f * 100) + '%'); },
+  sunset: () => { const pk = peakVals(), mn = moonVals(); runDemo('Sunset', 20000, f => pk.map((v, i) => v + (mn[i] - v) * ease(f, 'natural')), f => Math.round(f * 100) + '%'); },
+  chtest: () => { const n = cfg.channels.length; runDemo('Channel test', n * 3000, f => { const k = Math.min(n - 1, Math.floor(f * n)); return cfg.channels.map((_, i) => i === k ? 50 : 0); }, f => cfg.channels[Math.min(n - 1, Math.floor(f * n))].name + ' at 50%'); },
+};
+// ---------------------------------------------------------------- MODES
+// ---------------------------------------------------------------- MODES (looks)
+// Spectrum shapes (relative, by LED type). Modelled on widely used reef spectra;
+// they are not any company's official numbers. Applied at your current brightness.
+const LOOKS = [
+  { cat: 'growth', name: 'Blue Plus', sub: 'SPS growth · the style WWC grows under', d: 'Blue-heavy with strong violet. Close to the “Blue Plus” spectrum World Wide Corals uses on its SPS aquaculture run.', m: { white: 10, royal: 100, blue: 100, cyan: 20, uv: 60, violet: 90, green: 3, red: 3, other: 60 } },
+  { cat: 'growth', name: 'AB+ Style', sub: 'SPS colour and growth', d: 'A touch more white than Blue Plus for a slightly brighter look. Modelled on the popular AB+ style.', m: { white: 25, royal: 100, blue: 100, cyan: 30, uv: 45, violet: 70, green: 8, red: 8, other: 60 } },
+  { cat: 'growth', name: 'Violet Rich', sub: 'Heavy violet and UV', d: 'Lots of violet and UV for colour, in the spirit of the BRS/WWC test system.', m: { white: 15, royal: 100, blue: 100, cyan: 15, uv: 75, violet: 100, green: 5, red: 5, other: 60 } },
+  { cat: 'growth', name: 'Balanced 14K', sub: 'Mixed reef · all-round', d: 'A balanced, slightly whiter spectrum that suits mixed reefs of LPS, softies and SPS.', m: { white: 40, royal: 100, blue: 100, cyan: 30, uv: 35, violet: 60, green: 15, red: 15, other: 60 } },
+  { cat: 'growth', name: 'LPS & Soft', sub: 'Gentler, fuller spectrum', d: 'More white and a little red and green. Easy on LPS and soft corals.', m: { white: 55, royal: 90, blue: 90, cyan: 35, uv: 25, violet: 45, green: 20, red: 20, other: 60 } },
+  { cat: 'colour', name: 'Fluoro Pop', sub: 'Glow for viewing', d: 'Blue, violet and UV only. Makes fluorescent corals glow. For viewing, not all day.', m: { white: 0, royal: 70, blue: 60, cyan: 0, uv: 100, violet: 100, green: 0, red: 0, other: 40 } },
+  { cat: 'colour', name: 'Deep Blue 20K', sub: 'Rich evening blue', d: 'Very blue with almost no white. Nice for evenings.', m: { white: 5, royal: 100, blue: 90, cyan: 10, uv: 50, violet: 60, green: 0, red: 0, other: 50 } },
+  { cat: 'view', name: 'Photo', sub: 'Truer colours for the camera', d: 'Warmer balance so phone photos look closer to what you see.', m: { white: 80, royal: 70, blue: 70, cyan: 40, uv: 15, violet: 25, green: 35, red: 35, other: 60 } },
+  { cat: 'view', name: 'Maintenance', sub: 'Work light', d: 'Bright and white for tank chores.', m: { white: 100, royal: 30, blue: 30, cyan: 20, uv: 0, violet: 0, green: 30, red: 30, other: 50 } },
+];
+let looks = { cat: 'growth', sel: null };
+function matchBright(raw) {   // same total light as your current daylight
+  const pk = peakVals(curProg()), tgt = pk.reduce((a, b) => a + b, 0) || 150, s = raw.reduce((a, b) => a + b, 0) || 1;
+  let v = raw.map(x => x * tgt / s); const mx = Math.max(...v); if (mx > 100) v = v.map(x => x * 100 / mx);
+  return v.map(x => Math.round(x * 2) / 2);
+}
+function selLook() { const list = looks.cat === 'mine' ? cfg.modes.map((m, i) => ({ name: m.name, sub: 'Saved', v: m.v, mine: i })) : LOOKS.filter(l => l.cat === looks.cat); return (looks.cat === 'growth' ? [{ name: 'Your daylight', v: peakVals(curProg()) }].concat(list) : list)[looks.sel]; }
+const lookVals = l => l.v ? l.v.slice() : matchBright(byType(l.m));
+VIEWS.modes = () => {
+  if (!cfg) return '';
+  const list = looks.cat === 'mine' ? cfg.modes.map((m, i) => ({ name: m.name, sub: 'Saved', d: 'One of your saved looks.', v: m.v, mine: i })) : LOOKS.filter(l => l.cat === looks.cat);
+  const cur = { name: 'Your daylight', sub: 'From your schedule', v: peakVals(curProg()) };
+  const all = looks.cat === 'growth' ? [cur].concat(list) : list;
+  const card = (l, i) => { const v = lookVals(l), c = mixRGB(v) || [60, 80, 120], K = estKelvin(v);
+    return `<button class="look ${looks.sel === i ? 'on' : ''}" data-act="lookSel" data-arg="${i}"><span class="lsw" style="background:radial-gradient(120% 120% at 50% 0%,rgba(${c},.55),rgba(${c},.08) 70%)">${miniEq(v, 46)}</span><span class="lt"><b>${esc(l.name)}</b><small>${esc(l.sub)}${K ? ' · ' + (K / 1000).toFixed(0) + 'K' : ''}</small></span></button>`; };
+  const sel = all[looks.sel];
+  let detail = '';
+  if (sel) { const v = lookVals(sel), c = mixRGB(v) || [60, 80, 120];
+    detail = `<section class="panel lookd" style="background:linear-gradient(180deg,rgba(${c},.22),var(--s1) 60%)"><div class="pb"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h3>${esc(sel.name)}</h3><p class="hint" style="margin:2px 0 0">${esc(sel.d || sel.sub)}</p></div><span style="display:flex;gap:6px"><button class="btn ghost" data-act="lookShare" style="min-height:34px">Share</button>${sel.mine != null ? `<button class="btn ghost" data-act="delMode" data-arg="${sel.mine}" style="min-height:34px">Delete</button>` : ''}</span></div>
+      <div class="eq" style="margin-top:10px">${cfg.channels.map((ch, i) => `<div><span class="val num">${+(v[i] || 0).toFixed(1)}</span><span class="col" style="height:90px"><i style="height:${clamp(v[i] || 0, 0, 100)}%;background:linear-gradient(180deg,${esc(ch.color)},${esc(ch.color)}55)"></i></span><span class="nm">${esc(ch.name)}</span></div>`).join('')}</div>
+      ${sel.m ? '<p class="hint">Matched to the overall brightness of your current schedule, so switching won’t shock your corals.</p>' : ''}
+      <div class="btns" style="margin-top:12px"><button class="btn" data-act="lookTry">${ico('eye', 16)}Try 10 min</button><button class="btn" data-act="lookUse">Hold ${man.hold ? (man.hold >= 60 ? man.hold / 60 + ' h' : man.hold + ' min') : ''}</button></div>
+      <div class="btns" style="margin-top:8px"><button class="btn pri" data-act="lookDay">${ico('sun', 16)}Use for my day</button></div></div></section>`; }
+  const cats = seg([['growth', 'Coral growth'], ['colour', 'Colour'], ['view', 'Viewing'], ['mine', 'Mine']], looks.cat, 'lookCat');
+  const days = DAYS.map(([d, w]) => { const pi = cfg.week[w] < cfg.programs.length ? cfg.week[w] : 0, p = cfg.programs[pi]; return `<button data-act="dayCycle" data-arg="${w}" class="${st && st.wday === w ? 'on' : ''}" aria-label="${d}: ${esc(p.name)}">${d}<small class="num">${String.fromCharCode(65 + pi)}</small></button>`; }).join('');
+  const legend = `<div class="chips" style="margin-top:10px;justify-content:flex-start">${cfg.programs.map((p, i) => `<span class="chip" style="cursor:default"><b class="num" style="color:var(--ac)">${String.fromCharCode(65 + i)}</b>${esc(p.name)}</span>`).join('')}</div>`;
+  return `<div style="margin-bottom:12px">${cats}</div>` + detail
+    + (all.length ? `<div class="looks">${all.map(card).join('')}</div>` : `<section class="panel"><div class="pb"><p class="empty">Save a look from Manual to keep it here.</p></div></section>`)
+    + (looks.cat === 'mine' ? `<div class="btns" style="margin-top:10px"><button class="btn" data-act="lookImport">Add from a share code</button></div>` : '')
+    + `<p class="hint" style="margin:10px 4px 16px">Presets are modelled on popular reef spectra and mapped to your six channels. They aren't official numbers from any company.</p>`
+    + panel('Hold looks for', `<div class="pb">${seg([[30, '30 min'], [60, '1 h'], [120, '2 h'], [0, 'Until resumed']], man.hold, 'manHold')}</div>`)
+    + panel('Weekly plan', `<div class="pb"><div class="days">${days}</div>${legend}<p class="hint">Tap a day to switch which program runs. Make programs in Schedule › Options.</p></div>`);
+};
+
+// ---------------------------------------------------------------- EFFECTS
+// Same low-precision moon position as the firmware (logic.h).
+function moonAlt(ms, lat, lon) {
+  const R = Math.PI / 180, d = ms / 864e5 - 10957.5;
+  const L = R * (218.316 + 13.176396 * d), M = R * (134.963 + 13.064993 * d), F = R * (93.272 + 13.229350 * d);
+  const lam = L + R * 6.289 * Math.sin(M), bet = R * 5.128 * Math.sin(F), e = R * 23.4397;
+  const ra = Math.atan2(Math.sin(lam) * Math.cos(e) - Math.tan(bet) * Math.sin(e), Math.cos(lam));
+  const dec = Math.asin(Math.sin(bet) * Math.cos(e) + Math.cos(bet) * Math.sin(e) * Math.sin(lam));
+  const H = R * (280.16 + 360.9856235 * d + lon) - ra, phi = R * lat;
+  return Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H)) / R;
+}
+function moonTimes() {   // next rise and set from now, at the light's local hours
+  const lon = -new Date().getTimezoneOffset() / 4, lat = cfg.moon.lat ?? 20, now = Date.now();
+  let prev = moonAlt(now, lat, lon) > 0, rise = null, set = null;
+  for (let m = 5; m <= 1500 && (rise == null || set == null); m += 5) { const up = moonAlt(now + m * 6e4, lat, lon) > 0; if (up && !prev && rise == null) rise = now + m * 6e4; if (!up && prev && set == null) set = now + m * 6e4; prev = up; }
+  const f = x => x == null ? '–' : new Date(x).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return (moonAlt(now, lat, lon) > 0 ? 'Up now · ' : '') + `Rises ${f(rise)} · sets ${f(set)}`;
+}
+function moonIcon(illum, waxing, size = 28) {
+  const k = illum / 100, rx = Math.abs(1 - 2 * k) * 10;
+  const half = waxing ? 'M14 4 A10 10 0 0 1 14 24' : 'M14 4 A10 10 0 0 0 14 24';
+  const swp = waxing ? (k < .5 ? 0 : 1) : (k < .5 ? 1 : 0);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10" fill="#26313e"/><path d="${half} A${rx.toFixed(2)} 10 0 0 ${swp} 14 4z" fill="#e8eefc"/></svg>`;
+}
+const phaseName = age => age < 1.85 ? 'New moon' : age < 5.5 ? 'Waxing crescent' : age < 9.2 ? 'First quarter' : age < 12.9 ? 'Waxing gibbous' : age < 16.6 ? 'Full moon' : age < 20.3 ? 'Waning gibbous' : age < 24 ? 'Last quarter' : age < 27.7 ? 'Waning crescent' : 'New moon';
+const tIn = (sec, key, label) => `<label class="fld"><span>${label}</span><input class="f num" type="time" value="${fmtT(cfg[sec][key])}" data-in="fxTime" data-arg="${sec}.${key}"></label>`;
+VIEWS.effects = () => {
+  if (!cfg) return '';
+  const fx = st ? st.fx : { moon: 0, moonAge: 0 };
+  const chOpts = cfg.channels.map((c, i) => `<option value="${i}" ${i === cfg.moon.ch ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  const moon = panel('', `<div class="row" style="min-height:64px">${moonIcon(fx.moon, fx.moonAge < 14.77, 34)}<span class="lbl"><b>Lunar cycle</b><small>${phaseName(fx.moonAge)} · ${fx.moon}% lit</small></span>${sw(cfg.moon.on, 'fxToggle', 'Lunar cycle', 'moon')}</div>
+    ${cfg.moon.on ? `<div class="row" style="border-top:1px solid var(--line)"><span class="lbl"><b>Rise and set with the real moon</b><small>${cfg.moon.real ? moonTimes() : 'Off: fixed hours below'}</small></span>${sw(!!cfg.moon.real, 'fxFlag', 'Rise and set with the real moon', 'moon.real')}</div>
+      <div class="pb" style="border-top:1px solid var(--line)"><div class="grid2">${cfg.moon.real ? `<label class="fld" style="grid-column:1/-1"><span>Reef location (sets how high the moon climbs)</span><select class="f" data-in="fxNum" data-arg="moon.lat">${[[20, 'Tropical reef (20°N)'], [0, 'Equator · Indonesia'], [-18, 'Great Barrier Reef (18°S)'], [25, 'Red Sea (25°N)']].map(([v, n]) => `<option value="${v}" ${(cfg.moon.lat ?? 20) == v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : tIn('moon', 'start', 'From') + tIn('moon', 'end', 'Until')}
+      <label class="fld"><span>Channel</span><select class="f" data-in="fxNum" data-arg="moon.ch">${chOpts}</select></label>
+      <label class="fld"><span>Brightest (full moon)</span><input class="f num" type="number" min="0" max="20" step="0.05" value="${cfg.moon.max}" data-in="fxNum" data-arg="moon.max"></label></div></div>
+      <div class="row"><span class="lbl"><b>Dim with the moon's phase</b><small>Brightest at full moon. Off: same glow every night</small></span>${sw(cfg.moon.phase, 'fxFlag', "Dim with the moon's phase", 'moon.phase')}</div>` : ''}`);
+  const clouds = panel('', `<div class="row" style="min-height:64px">${ico('effects', 28, 'var(--ac)')}<span class="lbl"><b>Cloud cover</b><small>${cfg.clouds.on && st && st.fx.cloud ? `Passing cloud · ${st.fx.cloud}% shade` : 'Random soft shading through the day'}</small></span>${sw(cfg.clouds.on, 'fxToggle', 'Cloud cover', 'clouds')}</div>
+    ${cfg.clouds.on ? `<div class="pb" style="border-top:1px solid var(--line)">${seg([[1, 'Light'], [2, 'Medium'], [3, 'Heavy']], cfg.clouds.level, 'cloudLevel')}<div class="grid2" style="margin-top:10px">${tIn('clouds', 'start', 'From')}${tIn('clouds', 'end', 'Until')}</div><p class="hint">Clouds last 20–90 s. Linked lights see the same sky.</p></div>` : ''}`);
+  const sdays = DAYS.map(([d, w]) => `<button class="chip ${cfg.storm.days >> w & 1 ? 'on' : ''}" data-act="stormDay" data-arg="${w}" aria-pressed="${!!(cfg.storm.days >> w & 1)}">${d}</button>`).join('');
+  const running = st && st.fx.storm;
+  const storm = panel('', `<div class="row" style="min-height:64px">${ico('bolt', 28, 'var(--ac)')}<span class="lbl"><b>Thunderstorm</b><small>${running ? 'Storm running now' : 'Dims the tank with flashes of lightning'}</small></span>${sw(cfg.storm.on, 'fxToggle', 'Scheduled thunderstorm', 'storm')}</div>
+    ${cfg.storm.on ? `<div class="pb" style="border-top:1px solid var(--line)"><div class="chips" style="margin-bottom:10px">${sdays}</div><div class="grid2">${tIn('storm', 'start', 'Starts')}<label class="fld"><span>Length (min)</span><input class="f num" type="number" min="1" max="120" value="${cfg.storm.dur}" data-in="fxNum" data-arg="storm.dur"></label></div></div>` : ''}
+    <div class="pb" style="border-top:1px solid var(--line)"><div class="btns">${running ? '<button class="btn" data-act="stormStop">Stop storm</button>' : '<button class="btn" data-act="stormRun">Run a 10-minute storm now</button>'}</div></div>`);
+  const sweep = panel('', `<div class="row" style="min-height:64px"><span class="lbl"><b>Sunrise sweep</b><small>Run this light's day a few minutes early or late, so the sun appears to cross the tank</small></span><div class="step"><button data-act="sweep" data-arg="-5" aria-label="Earlier">−</button><output class="num">${cfg.sweepMin > 0 ? '+' : ''}${cfg.sweepMin} min</output><button data-act="sweep" data-arg="5" aria-label="Later">+</button></div></div>`);
+  const aw = cfg.away || { on: false, until: 0, level: 70 }, today = st ? st.day : 0, awOn = st && st.away;
+  const awayP = panel('', `<div class="row" style="min-height:64px">${ico('off', 28, '#ffcf7a')}<span class="lbl"><b>Away mode</b><small>${awOn ? `On until ${esc(dayLabel(aw.until))} · ${aw.level}% brightness, no storms or clouds` : 'Gentler lighting while you\'re on holiday'}</small></span>${sw(awOn, 'awayTog', 'Away mode')}</div>
+    ${awOn ? `<div class="pb" style="border-top:1px solid var(--line)"><div class="grid2"><label class="fld"><span>Back on</span><input class="f num" type="date" value="${new Date(Date.UTC(1970, 0, 1) + (aw.until + 1) * 864e5).toISOString().slice(0, 10)}" data-in="awayDate"></label>
+      <label class="fld"><span>Brightness while away</span><select class="f" data-in="awayLevel">${[50, 60, 70, 80, 90].map(v => `<option value="${v}" ${v == aw.level ? 'selected' : ''}>${v}%</option>`).join('')}</select></label></div><p class="hint">Your schedule keeps running, just dimmer and calmer. Normal lighting comes back on the morning you return.</p></div>` : ''}`);
+  return moon + clouds + storm + sweep + awayP;
+};
+
+// ---------------------------------------------------------------- ACCLIMATION
+const ACCL_PRESETS = [['light', 'New light', 50, 100, 30], ['coral', 'New coral', 70, 100, 14], ['recover', 'Recovery', 60, 100, 21]];
+VIEWS.accl = () => {
+  if (!cfg) return '';
+  const a = cfg.accl, on = a.on, s = st ? st.accl : { day: 0, cap: 100 };
+  const start = on ? a.start : accEdit.start, end = on ? a.end : accEdit.end, days = on ? a.days : accEdit.days;
+  const day = on ? clamp(s.day, 0, days) : -1;
+  const capAt = d => days <= 1 ? end : start + (end - start) * Math.min(d, days - 1) / (days - 1);
+  const W = 600, H = 110, bw = W / days;
+  let bars = ''; for (let d = 0; d < days; d++) { const h = capAt(d) / 100 * (H - 6); bars += `<rect x="${(d * bw + 1).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${d === day ? '#e8edf2' : d < day ? '#4cc2ff' : '#243241'}"/>`; }
+  const chart = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:110px" role="img" aria-label="Brightness cap rising from ${start}% to ${end}% over ${days} days">${bars}</svg>
+    <div class="kv num"><span>Day 1 · ${start}%</span><span>Day ${days} · ${end}%</span></div>`;
+  const status = on
+    ? `<div class="pb"><div class="grid3" style="margin-bottom:12px"><div class="metric"><span class="k">Day</span><span class="v num">${Math.min(s.day + 1, days)}<small>/ ${days}</small></span></div><div class="metric"><span class="k">Today's cap</span><span class="v num">${Math.round(s.cap)}<small>%</small></span></div><div class="metric"><span class="k">Status</span><span class="v" style="font-size:17px;padding-top:9px">${s.paused ? 'Paused' : s.day + 1 >= days ? 'Complete' : 'Rising'}</span></div></div>${chart}</div>`
+    : `<div class="pb">${chart}</div>`;
+  const stepper = (k, label, unit, d, lo, hi) => `<div class="row"><span class="lbl"><b>${label}</b></span><div class="step"><button data-act="accStep" data-arg="${k},${-d},${lo},${hi}" aria-label="Less ${label}" ${on ? 'disabled' : ''}>−</button><output class="num">${(on ? a : accEdit)[k]}${unit}</output><button data-act="accStep" data-arg="${k},${d},${lo},${hi}" aria-label="More ${label}" ${on ? 'disabled' : ''}>+</button></div></div>`;
+  const presets = on ? '' : `<div style="margin-bottom:12px">${seg(ACCL_PRESETS.map(p => [p[0], p[1]]), (ACCL_PRESETS.find(p => p[2] === accEdit.start && p[3] === accEdit.end && p[4] === accEdit.days) || [''])[0], 'accPreset')}</div>`;
+  const actions = on
+    ? `<div class="btns"><button class="btn" data-act="accl" data-arg="${s.paused ? 'resume' : 'pause'}">${s.paused ? 'Resume' : 'Pause'}</button><button class="btn danger" data-act="accl" data-arg="stop">End now</button></div>`
+    : `<div class="btns"><button class="btn pri" data-act="accStart">Start acclimation</button></div>`;
+  return presets + panel(on ? 'In progress · all linked lights' : 'Plan preview', status)
+    + panel('Plan', stepper('start', 'Start at', '%', 5, 5, 100) + stepper('end', 'Finish at', '%', 5, 5, 100) + stepper('days', 'Over', ' days', 1, 2, 120))
+    + `<p class="hint" style="margin:0 0 12px">Caps every schedule, mode and effect at today's level. Steps up once a day.</p>` + actions;
+};
+
+// ---------------------------------------------------------------- SETTINGS
+const TZS = [['UTC0', 'UTC'], ['EST5EDT,M3.2.0,M11.1.0', 'US Eastern'], ['CST6CDT,M3.2.0,M11.1.0', 'US Central'], ['MST7MDT,M3.2.0,M11.1.0', 'US Mountain'], ['MST7', 'US Arizona'], ['PST8PDT,M3.2.0,M11.1.0', 'US Pacific'], ['AKST9AKDT,M3.2.0,M11.1.0', 'Alaska'], ['HST10', 'Hawaii'], ['GMT0BST,M3.5.0/1,M10.5.0', 'UK & Ireland'], ['CET-1CEST,M3.5.0,M10.5.0/3', 'Central Europe'], ['EET-2EEST,M3.5.0/3,M10.5.0/4', 'Eastern Europe'], ['AEST-10AEDT,M10.1.0,M4.1.0/3', 'Sydney, Melbourne'], ['AEST-10', 'Brisbane'], ['ACST-9:30ACDT,M10.1.0,M4.1.0/3', 'Adelaide'], ['AWST-8', 'Perth'], ['NZST-12NZDT,M9.5.0,M4.1.0/3', 'New Zealand'], ['SGT-8', 'Singapore'], ['JST-9', 'Japan'], ['IST-5:30', 'India']];
+let setDraft = null;
+VIEWS.settings = () => {
+  if (!cfg) return '';
+  if (!setDraft) setDraft = { channels: deep(cfg.channels), temp: deep(cfg.temp), fan: deep(cfg.fan || { pin: -1, mode: 'auto', onAt: 40 }), peers: (cfg.peers || []).join('\n') };
+  const typeOpts = cur => Object.entries(TYPES).map(([k, [l]]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${l}</option>`).join('');
+  const chans = setDraft.channels.map((c, i) => `<div class="pb" style="border-top:${i ? '1px solid var(--line)' : '0'}"><div style="display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end">
+      <label class="fld"><span>Colour</span><input class="f" type="color" value="${esc(c.color)}" data-in="chEdit" data-arg="${i}.color"></label>
+      <label class="fld"><span>Name</span><input class="f" value="${esc(c.name)}" maxlength="20" data-in="chEdit" data-arg="${i}.name"></label>
+      <label class="fld"><span>LED type</span><select class="f" data-in="chEdit" data-arg="${i}.type">${typeOpts(c.type)}</select></label></div>
+      <div class="grid2" style="margin-top:8px"><label class="fld"><span>GPIO pin</span><input class="f num" type="number" min="0" max="39" value="${c.pin}" data-in="chEdit" data-arg="${i}.pin"></label>
+      <label class="fld"><span>Watts at 100% (optional)</span><input class="f num" type="number" min="0" max="500" value="${c.watts || 0}" data-in="chEdit" data-arg="${i}.watts"></label></div></div>`).join('');
+  const t = setDraft.temp, live = st && st.temp != null ? `${(+st.temp).toFixed(1)}°C now` : t.pin >= 0 ? 'No reading. Check the wiring.' : 'Off';
+  const pinOpts = [[-1, 'Off'], [34, 'GPIO 34'], [35, 'GPIO 35'], [36, 'GPIO 36 (VP)'], [39, 'GPIO 39 (VN)'], [32, 'GPIO 32'], [33, 'GPIO 33']].map(([v, l]) => `<option value="${v}" ${v == t.pin ? 'selected' : ''}>${l}</option>`).join('');
+  const tzKnown = TZS.some(([v]) => v === cfg.tz);
+  const fn = setDraft.fan, fanOpts = [[-1, 'Off'], [4, 'GPIO 4'], [13, 'GPIO 13'], [16, 'GPIO 16'], [17, 'GPIO 17'], [18, 'GPIO 18'], [19, 'GPIO 19'], [21, 'GPIO 21'], [22, 'GPIO 22'], [23, 'GPIO 23']].map(([v, l]) => `<option value="${v}" ${v == fn.pin ? 'selected' : ''}>${l}</option>`).join('');
+  const fanLive = fn.pin < 0 ? 'Not connected' : st && st.fan != null ? (st.fan ? 'Running now' : 'Stopped now') : 'Save to apply';
+  const peers = (st && st.peers || []).map(p => `<div class="kv"><span>${esc(p.host)}</span><span style="color:${p.status === 'ok' ? 'var(--ok)' : p.status === 'waiting' ? 'var(--mu)' : 'var(--bad)'}">${p.status === 'ok' ? 'In sync' : esc(p.status)}</span></div>`).join('');
+  return `<div class="sub"><button class="back" data-act="go" data-arg="home">${ico('back', 20)}Home</button><h2 style="margin-left:auto;font-size:17px">Settings</h2></div>
+    ${panel('Brightness', `<div class="pb"><label class="fld"><span style="display:flex;justify-content:space-between">Master cap <b class="num" style="color:var(--tx)" id="mval">${Math.round(cfg.master)}%</b></span><input type="range" min="0" max="100" value="${cfg.master}" data-in="master"></label>
+      <label class="fld" style="margin-top:10px"><span style="display:flex;justify-content:space-between">Fade when switching modes <b class="num" style="color:var(--tx)" id="fval">${cfg.fadeSec} s</b></span><input type="range" min="0" max="120" step="5" value="${cfg.fadeSec}" data-in="fadeSec"></label>
+      <p class="hint">The cap scales every channel. With a new light, start around 50% and raise it slowly.</p></div>`)}
+    ${panel('Channels', chans + `<div class="row"><span class="lbl"><b>Invert PWM</b><small>For drivers that are dark at 100%</small></span>${sw(cfg.invert, 'invert', 'Invert PWM')}</div>`, `<span class="aside">${setDraft.channels.length} of ${cfg.maxChannels}</span>`)}
+    ${panel('Temperature sensor', `<div class="pb"><div class="grid2"><label class="fld"><span>Input pin</span><select class="f" data-in="tempEdit" data-arg="pin">${pinOpts}</select></label><label class="fld"><span>Dim above (°C)</span><input class="f num" type="number" min="30" max="100" value="${t.limit}" data-in="tempEdit" data-arg="limit"></label>
+      <label class="fld"><span>Thermistor (Ω at 25°C)</span><input class="f num" type="number" value="${t.rNom}" data-in="tempEdit" data-arg="rNom"></label><label class="fld"><span>Beta</span><input class="f num" type="number" value="${t.beta}" data-in="tempEdit" data-arg="beta"></label>
+      <label class="fld"><span>Series resistor (Ω)</span><input class="f num" type="number" value="${t.rSeries}" data-in="tempEdit" data-arg="rSeries"></label><label class="fld"><span>Calibration (°C)</span><input class="f num" type="number" step="0.5" value="${t.offset}" data-in="tempEdit" data-arg="offset"></label></div>
+      <p class="hint">${esc(live)}. Above the limit, brightness eases down to 50% to protect the LEDs.</p></div>`)}
+    ${panel('Fan', `<div class="pb"><div class="grid2"><label class="fld"><span>Switch pin</span><select class="f" data-in="fanEdit" data-arg="pin">${fanOpts}</select></label>
+      <label class="fld"><span>Also run above (°C)</span><input class="f num" type="number" min="20" max="90" value="${fn.onAt}" data-in="fanEdit" data-arg="onAt"></label></div>
+      <div style="margin-top:10px">${seg([['auto', 'Auto'], ['on', 'Always on'], ['off', 'Off']], fn.mode, 'fanMode')}</div>
+      <p class="hint">${esc(fanLive)}. Auto runs the fan while the LEDs are on, for 3 minutes after, and whenever the light is hotter than the limit.</p></div>`)}
+    ${panel('Time', `<div class="pb"><label class="fld"><span>Time zone</span><select class="f" id="tzSel">${TZS.map(([v, l]) => `<option value="${esc(v)}" ${v === cfg.tz ? 'selected' : ''}>${l}</option>`).join('')}<option value="" ${tzKnown ? '' : 'selected'}>Custom…</option></select></label>
+      <input class="f num" id="tzCustom" style="margin-top:8px;${tzKnown ? 'display:none' : ''}" value="${esc(cfg.tz)}" placeholder="POSIX TZ, e.g. EST5EDT,M3.2.0,M11.1.0"></div>`)}
+    ${panel('Network', `<div class="pb"><div class="grid2"><label class="fld"><span>Wi-Fi name</span><input class="f" id="ssid" value="${esc(cfg.ssid || '')}" autocomplete="off"></label><label class="fld"><span>Password</span><input class="f" id="pass" type="password" placeholder="${cfg.hasPass ? 'Saved' : ''}" autocomplete="new-password"></label></div>
+      <label class="fld" style="margin-top:8px"><span>Device name (name.local)</span><input class="f" id="hostname" value="${esc(cfg.hostname)}"></label>
+      <p class="hint">${st ? `IP ${esc(st.ip)}${st.rssi ? ' · signal ' + st.rssi + ' dBm' : ''} · up ${Math.floor(st.uptime / 3600)} h ${Math.floor(st.uptime % 3600 / 60)} m` : ''}</p></div>`)}
+    ${panel('Linked lights', `<div class="pb"><label class="fld"><span>Other lights on this tank (one per line)</span><textarea class="f" id="peers" rows="2" style="padding:8px 10px;resize:vertical" placeholder="reef-right.local">${esc(setDraft.peers)}</textarea></label>${peers ? `<div style="margin-top:8px">${peers}</div>` : ''}
+      <p class="hint">Schedules, modes, effects and acclimation copy to linked lights automatically. List this light on the other one too.</p>
+      <div class="btns" style="margin-top:10px"><button class="btn" data-act="syncNow">Copy everything to linked lights now</button></div></div>`)}
+    <div class="btns" style="margin-bottom:12px"><button class="btn pri" data-act="saveSettings">Save settings</button></div>
+    ${panel('Appearance', `<div class="pb">${seg([['dark', 'Dark'], ['light', 'Light'], ['auto', 'Match phone']], theme(), 'theme')}<p class="hint">Saved on this phone.</p></div>`)}
+    ${panel('Phone alerts', `<div class="pb"><p class="hint" style="margin:0 0 10px">Get a notification when the light overheats, the sensor stops reading, a linked light drops off, or the power comes back after a cut. Install the free <b>ntfy</b> app and subscribe to the topic below.</p>
+      <div style="display:flex;gap:8px"><input class="f num" id="alertTopic" value="${esc((cfg.alerts && cfg.alerts.topic) || '')}" placeholder="Tap New to make a private topic" autocomplete="off" style="flex:1"><button class="btn" data-act="alertNew">New</button></div>
+      <div class="btns" style="margin-top:8px"><button class="btn" data-act="alertSave">Save topic</button><button class="btn" data-act="alertTest" ${cfg.alerts && cfg.alerts.topic ? '' : 'disabled'}>Send test</button></div>
+      <p class="hint">Anyone who knows the topic can read the alerts, so keep the random one. Leave it empty to turn alerts off.</p></div>`)}
+    ${REMOTE ? panel('Remote connection', `<div class="pb"><p class="hint" style="margin:0 0 10px">You're controlling <b>${esc(rconn.light)}</b> over the internet through your broker. Firmware updates only work on your home Wi-Fi.</p><div class="btns"><button class="btn" data-act="rSwitch">Switch light</button><button class="btn danger ghost" data-act="rOut">Sign out</button></div></div>`) : cloudPanel()}
+    ${panel('App password', `<div class="pb"><p class="hint" style="margin:0 0 10px">${cfg.hasAppPass ? 'A password is set. Your phone asks for it once (user name <b>reef</b>).' : 'Off. Anyone on your Wi-Fi can open the app.'} Use the same password on linked lights so they can still sync.</p>
+      <div style="display:flex;gap:8px"><input class="f" id="appPass" type="password" placeholder="${cfg.hasAppPass ? 'New password' : 'Choose a password'}" autocomplete="new-password" style="flex:1"><button class="btn" data-act="passSave">Set</button></div>
+      ${cfg.hasAppPass ? '<div class="btns" style="margin-top:8px"><button class="btn danger ghost" data-act="passClear">Remove password</button></div>' : ''}
+      <p class="hint">Forgot it? Power the light off with your router off: it opens the setup network, where no password is asked.</p></div>`)}
+    ${panel('Backup & restore', `<div class="pb"><p class="hint" style="margin:0 0 10px">Save your schedules, modes, effects and channel setup to a file. Load it on this light or on your second light. Wi-Fi, name and passwords aren't included.</p>
+      <input type="file" id="bkFile" accept=".json,application/json" style="display:none"><div class="btns"><button class="btn" data-act="backup">${ico('upload', 16)}Save backup</button><button class="btn" data-act="restore">Restore…</button></div></div>`)}
+    ${REMOTE ? '' : panel('Firmware update', `<div class="pb"><p class="hint" style="margin:0 0 10px">Pick a reef-controller .bin file from your phone. Settings and schedules are kept. Keep this page open until it restarts (about 1 minute).</p>
+      <input type="file" id="fwFile" accept=".bin,application/octet-stream" style="display:none"><div class="btns"><button class="btn" data-act="fwPick">${ico('upload', 16)}Choose .bin and update</button></div><p class="hint num" id="fwProg"></p></div>`)}
+    <div class="btns"><button class="btn danger ghost" data-act="reset">Factory reset</button></div>
+    <p class="hint" style="text-align:center">Firmware ${esc(cfg.fw || '')}${cfg.lastReset ? ' · last restart: ' + esc(cfg.lastReset) : ''}</p>`;
+};
+
+// ---------------------------------------------------------------- actions
+let saveTimers = {};
+function saveKeys(keys, msg) {   // debounced partial config save
+  const k = keys.join(',');
+  clearTimeout(saveTimers[k]);
+  saveTimers[k] = setTimeout(async () => {
+    const body = {}; keys.forEach(x => body[x] = cfg[x]);
+    try { await api('/api/config', body); if (msg) toast(msg); } catch (e) { toast('Not saved: ' + e.message); }
+  }, 350);
+}
+const setPath = (obj, path, val) => { const ks = path.split('.'); let o = obj; ks.slice(0, -1).forEach(k => o = o[k]); o[ks[ks.length - 1]] = val; };
+const getPath = (obj, path) => path.split('.').reduce((o, k) => o[k], obj);
+async function useMix(v, label) {
+  try { await api('/api/override', { v, minutes: man.hold }); toast(label + (man.hold ? ` for ${man.hold >= 60 ? man.hold / 60 + ' h' : man.hold + ' min'}` : ' until resumed')); poll(); }
+  catch (e) { toast('Failed: ' + e.message); }
+}
+const ACT = {
+  go: el => go(el.dataset.arg),
+  manual: () => { man.v = []; go('manual'); },
+  manMode: el => { man.mode = el.dataset.arg; if (man.mode === 'channels') man.v = kelvinMix(man.K, man.I).map(Math.round); render(); },
+  manHold: el => { man.hold = +el.dataset.arg; render(); if (view === 'manual' && st && st.override) sendManual(); },
+  resume: async () => { await api('/api/override/clear', {}); toast('Back on schedule'); poll(); },
+  saveMode: async () => {
+    const name = prompt('Name this mode', man.mode === 'kelvin' ? `${(man.K / 1000).toFixed(1)}K at ${man.I}%` : 'My mode'); if (!name) return;
+    cfg.modes.push({ name: name.slice(0, 24), v: manualVals() }); await api('/api/config', { modes: cfg.modes }); toast('Saved to Modes');
+  },
+  feed: async () => { const on = st && st.fx.feedLeft > 0; await api('/api/feed', { minutes: on ? 0 : 15 }); toast(on ? 'Effects back on' : 'Effects paused for 15 min'); poll(); },
+  maint: () => { const p = PRESETS().find(x => x.name === 'Maintenance'); api('/api/override', { v: p.v, minutes: 60 }).then(() => { toast('Work light for 1 h'); poll(); }); },
+  viewing: () => { const p = PRESETS().find(x => x.name === 'Viewing Pop'); api('/api/override', { v: p.v, minutes: 30 }).then(() => { toast('Viewing mode for 30 min'); poll(); }); },
+  useMode: el => { const a = el.dataset.arg, list = a[0] === 'c' ? cfg.modes : PRESETS(), m = list[+a.slice(1)]; useMix(m.v.map(x => x || 0), m.name); },
+  delMode: async el => { looks.sel = null; const m = cfg.modes[+el.dataset.arg]; if (!confirm(`Delete "${m.name}"?`)) return; cfg.modes.splice(+el.dataset.arg, 1); await api('/api/config', { modes: cfg.modes }); render(); },
+  dayCycle: el => { const w = +el.dataset.arg; cfg.week[w] = (cfg.week[w] + 1) % cfg.programs.length; saveKeys(['week'], 'Weekly plan saved'); render(); },
+  // schedule
+  chSel: el => { edit.ch = +el.dataset.arg; render(); },
+  schedMode: el => { edit.simple = el.dataset.arg === 'simple'; render(); },
+  ptNav: el => { edit.sel = clamp(edit.sel + +el.dataset.arg, 0, work.points.length - 1); render(); },
+  ptDel: () => { work.points.splice(edit.sel, 1); edit.sel = clamp(edit.sel - 1, 0, work.points.length - 1); dirty = true; render(); },
+  ptAdd: () => {
+    const p = [...work.points].sort((a, b) => a.t - b.t); let best = 0, at = 720;
+    p.forEach((x, i) => { const nx = p[(i + 1) % p.length], gap = ((nx.t - x.t) + 1440) % 1440 || 1440; if (gap > best) { best = gap; at = (x.t + gap / 2) % 1440; } });
+    addPointAt(Math.round(at / 5) * 5 % 1440);
+  },
+  ptSel: el => { edit.sel = +el.dataset.arg; render(); },
+  ptShift: el => { const p = work.points[edit.sel]; p.t = ((p.t + +el.dataset.arg) % 1440 + 1440) % 1440; work.points.sort((a, b) => a.t - b.t); edit.sel = work.points.indexOf(p); dirty = true; render(); },
+  ptCopyPrev: () => { const p = work.points[edit.sel], q = work.points[edit.sel - 1]; if (!q) return; p.v = q.v.slice(); dirty = true; render(); },
+  phOpen: el => { edit.open = edit.open === el.dataset.arg ? null : el.dataset.arg; render(); },
+  phMoonTog: () => { const ph = edit.ph; if (!ph) return; if (ph.moonEnd != null) ph.moonEnd = null; else { ph.moonEnd = Math.min(1425, ph.set + 180); if (!ph.moon.some(x => x > 0)) ph.moon = byType({ royal: 5, blue: 5, uv: 5, violet: 5, white: 0, red: 0, green: 0, cyan: 2, other: 2 }); } fixOrder(ph, 'set'); phApply(ph); render(); },
+  phMake: () => { const ph = guessPhases(work); fixOrder(ph, 'rise'); phApply(ph); edit.fine = false; render(); toast('Simple day made. Save to keep it.'); },
+  bigOpen: () => { edit.big = true; render(); },
+  bigClose: () => { edit.big = false; render(); },
+  fineTog: () => { edit.fine = !edit.fine; render(); },
+  lookCat: el => { looks.cat = el.dataset.arg; looks.sel = null; render(); },
+  lookSel: el => { const i = +el.dataset.arg; looks.sel = looks.sel === i ? null : i; render(); if (looks.sel != null) window.scrollTo({ top: 0, behavior: 'smooth' }); },
+  lookTry: async () => { const l = selLook(); if (!l) return; await api('/api/override', { v: lookVals(l), minutes: 10 }); toast(l.name + ' for 10 min'); poll(); },
+  lookUse: () => { const l = selLook(); if (l) useMix(lookVals(l), l.name); },
+  lookDay: async () => {
+    const l = selLook(); if (!l) return; const pi = st ? st.program : 0, p = cfg.programs[pi];
+    if (!confirm(`Use ${l.name} for the daylight in “${p.name}”? Your sunrise, sunset and moonlight times stay the same. Your current daylight is saved in Modes › Mine.`)) return;
+    const ph = phasesOf(p) || guessPhases(p);
+    if (cfg.modes.length < 12) cfg.modes.push({ name: ('Before ' + l.name).slice(0, 24), v: ph.peak.slice() });
+    ph.peak = lookVals(l); p.points = buildPhases(ph);
+    try { await api('/api/config', { programs: cfg.programs, modes: cfg.modes }); if (edit.prog === pi && !dirty) loadEdit(); toast(l.name + ' is now your daylight'); render(); } catch (e) { toast('Not saved: ' + e.message); }
+  },
+  curve: el => { work.curve = el.dataset.arg; dirty = true; render(); },
+  stagger: () => { cfg.stagger.on = !cfg.stagger.on; if (cfg.stagger.on && cfg.stagger.offsets.every(x => !x)) cfg.stagger.offsets = chTypes().map(t => t === 'white' ? 60 : t === 'red' || t === 'green' ? 90 : 0); saveKeys(['stagger'], 'Stagger saved'); render(); },
+  preview: () => demo ? (demo.stop = true) : DEMOS.day(),
+  demo: el => DEMOS[el.dataset.arg](),
+  demoStop: () => { if (demo) demo.stop = true; },
+  peak: () => useMix(peakVals(), 'Peak'),
+  moonNow: () => useMix(moonVals(), 'Moonlight'),
+  allOff: () => useMix(cfg.channels.map(() => 0), 'All off'),
+  revert: () => { dirty = false; loadEdit(); render(); },
+  saveProg: async () => {
+    if (edit.simple) applySimple();
+    work.points.sort((a, b) => a.t - b.t); cfg.programs[edit.prog] = deep(work);
+    try { await api('/api/config', { programs: cfg.programs }); dirty = false; toast('Schedule saved'); render(); } catch (e) { toast('Not saved: ' + e.message); }
+  },
+  lookShare: () => { const l = selLook(); if (l) shareCode({ k: 'm', n: l.name, v: lookVals(l) }); },
+  lookImport: async () => { const d = readCode(); if (!d) return; if (d.k !== 'm') return toast('That code is a program. Add it in Schedule › Options.');
+    cfg.modes = (cfg.modes || []).concat([{ name: String(d.n || 'Shared').slice(0, 24), v: mapTypes(d.v, d.ty) }]).slice(-12); await api('/api/config', { modes: cfg.modes }); looks.sel = cfg.modes.length - 1; toast('Added to Mine'); render(); },
+  kwhPrice: () => { const v = prompt('Electricity price per kWh', localStorage.getItem('kwhPrice') || '0.17'); if (v != null && +v >= 0) { localStorage.setItem('kwhPrice', +v); render(); } },
+  useWatts: async () => { if (!confirm('Set each channel to 140 W ÷ ' + cfg.channels.length + ' channels? You can fine-tune each in Settings › Channels.')) return; const w = Math.round(140 / cfg.channels.length * 10) / 10;
+    cfg.channels = cfg.channels.map(c => ({ ...c, watts: w })); await api('/api/config', { channels: cfg.channels }); toast('Watts set'); render(); },
+  progMenu: () => { edit.menu = !edit.menu; if (edit.menu) loadVersions(); render(); },
+  tplUse: el => { const ph = tplPhases(TEMPLATES[+el.dataset.arg]); work.points = buildPhases(ph); dirty = true; edit.menu = false; toast('Loaded. Preview, then Save changes'); render(); },
+  verUse: async el => { try { const v = await api('/api/versions?i=' + el.dataset.arg); if (!confirm(`Restore your programs as they were on ${verDate(v.ts)}? Your current version is kept in this list.`)) return;
+    cfg.programs = v.programs; cfg.week = cfg.week.map(w => w < cfg.programs.length ? w : 0); await api('/api/config', { programs: cfg.programs, week: cfg.week }); dirty = false; edit.prog = 0; loadEdit(); toast('Restored'); loadVersions(); render(); } catch (e) { toast('Could not restore: ' + e.message); } },
+  progShare: () => shareCode({ k: 'p', n: work.name, p: work }),
+  progImport: async () => { const d = readCode(); if (!d) return; if (d.k !== 'p') return toast('That code is a mode. Add it in Modes › Mine.');
+    if (cfg.programs.length >= (cfg.maxPrograms || 8)) return toast('Program limit reached'); const p = d.p; p.name = String(d.n || 'Shared').slice(0, 24); p.points = p.points.map(x => ({ ...x, v: mapTypes(x.v, d.ty) }));
+    cfg.programs.push(p); edit.prog = cfg.programs.length - 1; await api('/api/config', { programs: cfg.programs }); dirty = false; loadEdit(); toast(`Added “${p.name}”`); render(); },
+  progAct: async el => { const c = el.dataset.arg;
+    if (c === '1') { if (cfg.programs.length >= (cfg.maxPrograms || 8)) return toast('Program limit reached'); const n = prompt('Name', work.name + ' copy'); if (!n) return; const p = deep(work); p.name = n.slice(0, 24); cfg.programs.push(p); edit.prog = cfg.programs.length - 1; }
+    else if (c === '2') { const n = prompt('New name', work.name); if (!n) return; cfg.programs[edit.prog].name = n.slice(0, 24); }
+    else if (c === '3') { if (cfg.programs.length < 2) return toast('Keep at least one program'); if (!confirm(`Delete "${work.name}"?`)) return; cfg.programs.splice(edit.prog, 1); cfg.week = cfg.week.map(w => w === edit.prog ? 0 : w > edit.prog ? w - 1 : w); edit.prog = 0; }
+    else return;
+    await api('/api/config', { programs: cfg.programs, week: cfg.week }); dirty = false; loadEdit(); loadVersions(); render();
+  },
+  // effects
+  fxToggle: el => { const s = el.dataset.arg; cfg[s].on = !cfg[s].on; if (s === 'storm' && cfg.storm.on && !cfg.storm.days) cfg.storm.days = 1 << 6; saveKeys([s]); render(); },
+  fxFlag: el => { setPath(cfg, el.dataset.arg, !getPath(cfg, el.dataset.arg)); saveKeys([el.dataset.arg.split('.')[0]]); render(); },
+  cloudLevel: el => { cfg.clouds.level = +el.dataset.arg; saveKeys(['clouds']); render(); },
+  stormDay: el => { cfg.storm.days ^= 1 << +el.dataset.arg; saveKeys(['storm']); render(); },
+  stormRun: async () => { await api('/api/storm', { minutes: 10 }); toast('Storm rolling in'); poll(); },
+  stormStop: async () => { await api('/api/storm', { minutes: 0 }); toast('Storm stopped'); poll(); },
+  sweep: el => { cfg.sweepMin = clamp((cfg.sweepMin || 0) + +el.dataset.arg, -60, 60); saveKeys(['sweepMin']); render(); },
+  // acclimation
+  accPreset: el => { const p = ACCL_PRESETS.find(x => x[0] === el.dataset.arg); accEdit = { start: p[2], end: p[3], days: p[4] }; render(); },
+  accStep: el => { const [k, d, lo, hi] = el.dataset.arg.split(','); accEdit[k] = clamp(accEdit[k] + +d, +lo, +hi); render(); },
+  accStart: async () => { try { await api('/api/accl', { action: 'start', ...accEdit }); await reloadCfg(); toast('Acclimation started'); } catch (e) { toast(e.message); } },
+  accl: async el => { const a = el.dataset.arg; if (a === 'stop' && !confirm('End acclimation now? The light goes straight to its full schedule.')) return; await api('/api/accl', { action: a }); await reloadCfg(); },
+  // settings
+  fanMode: el => { setDraft.fan.mode = el.dataset.arg; render(); },
+  invert: async () => { cfg.invert = !cfg.invert; await api('/api/config', { invert: cfg.invert }); render(); },
+  syncNow: async () => { await api('/api/sync', {}); toast('Sending to linked lights'); setTimeout(poll, 3000); },
+  saveSettings: async () => {
+    const chs = setDraft.channels.map(c => ({ ...c, pin: +c.pin, watts: +c.watts || 0, name: (c.name || 'Channel').trim() }));
+    const pins = new Set(chs.map(c => c.pin));
+    if (pins.size !== chs.length) return toast('Each channel needs its own pin');
+    if ([...pins].some(p => (p >= 6 && p <= 11) || p >= 34)) return toast('Pins 6–11 and 34–39 cannot drive LEDs');
+    if (setDraft.temp.pin >= 0 && pins.has(+setDraft.temp.pin)) return toast('The sensor pin is also a channel pin');
+    if (setDraft.fan.pin >= 0 && pins.has(+setDraft.fan.pin)) return toast('The fan pin is also a channel pin');
+    const tz = $('#tzSel').value || $('#tzCustom').value.trim();
+    const body = { channels: chs, temp: { ...setDraft.temp, pin: +setDraft.temp.pin }, fan: { ...setDraft.fan, pin: +setDraft.fan.pin, onAt: +setDraft.fan.onAt || 40 }, tz, ssid: $('#ssid').value.trim(), hostname: $('#hostname').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '') || 'reeflight',
+      peers: $('#peers').value.split(/[\s,]+/).map(x => x.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '')).filter(Boolean).slice(0, 3) };
+    if ($('#pass').value) body.pass = $('#pass').value;
+    try { const r = await api('/api/config', body); setDraft = null; if (r.reboot) { toast('Saved. Restarting…'); setTimeout(() => location.reload(), 9000); } else { toast('Settings saved'); await reloadCfg(); } }
+    catch (e) { toast('Not saved: ' + e.message); }
+  },
+  fwPick: () => { const f = $('#fwFile'); f.value = ''; f.onchange = () => { const file = f.files[0]; if (!file) return;
+    if (!/\.bin$/i.test(file.name) || file.size < 100000) return toast('That is not a firmware .bin');
+    if (!confirm(`Update to ${file.name}? The light restarts when it's done.`)) return;
+    const fd = new FormData(); fd.append('update', file, file.name); const x = new XMLHttpRequest(), pr = $('#fwProg');
+    x.upload.onprogress = e => { if (e.lengthComputable) pr.textContent = 'Uploading ' + Math.round(e.loaded / e.total * 100) + '%'; };
+    x.onload = () => { if (x.status === 200) { pr.textContent = 'Done. Restarting…'; setTimeout(() => location.reload(), 15000); } else pr.textContent = 'Update failed. The light keeps its current firmware.'; };
+    x.onerror = () => { pr.textContent = 'Connection lost. If the light does not come back in a minute, power it off and on.'; };
+    x.open('POST', '/api/update'); x.send(fd); }; f.click(); },
+  theme: el => { localStorage.setItem('theme', el.dataset.arg); applyTheme(); render(); },
+  awayTog: async () => { const a = cfg.away = cfg.away || { on: false, until: 0, level: 70 }; if (st && st.away) a.on = false; else { a.on = true; a.until = (st ? st.day : 0) + 6; a.level = a.level || 70; }
+    await api('/api/config', { away: a }); toast(a.on ? 'Away mode on for a week' : 'Away mode off'); await reloadCfg(); },
+  alertNew: () => { const r = crypto.getRandomValues(new Uint8Array(9)); $('#alertTopic').value = 'reef-' + [...r].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''); },
+  rGo: async () => { const d = decodeCloud($('#rCode').value || ''); if (!d) return toast('That code didn’t work'); if (!d.p) d.p = $('#rPass').value; if (!d.p) return toast('Enter the broker password');
+    rconn = { ...d, light: null }; toast('Connecting…'); try { await mqConnect(rconn); saveRconn(); renderRemote(); setTimeout(() => { const on = Object.entries(mqLights).filter(([, v]) => v.on); if (on.length === 1) ACT.rPick({ dataset: { arg: on[0][0] } }); }, 2500); } catch (e) { mq = null; remoteSetup(e.message); } },
+  rPick: el => { rconn.light = el.dataset.arg; saveRconn(); location.reload(); },
+  rSwitch: () => { rconn.light = null; saveRconn(); location.reload(); },
+  rOut: () => { if (!confirm('Sign out of remote access on this phone?')) return; localStorage.removeItem('reefRemote'); location.reload(); },
+  cloudSave: async () => { const c = { ...(cfg.cloud || {}) }; c.host = $('#clHost').value.trim().replace(/^\w+:\/\//, '').replace(/[:/].*$/, ''); c.user = $('#clUser').value.trim(); const pw = $('#clPass').value; if (pw) { c.pass = pw; cloudPassDraft = pw; }
+    if (!c.host || !c.user) return toast('Enter the broker address and user name'); if (!pw && !(cfg.cloud && cfg.cloud.hasPass)) return toast('Enter the password');
+    c.id = c.id || Array.from(crypto.getRandomValues(new Uint8Array(10)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''); c.on = true; c.port = c.port || 8883; c.check = c.check !== false;
+    await api('/api/config', { cloud: c }); delete c.pass; c.hasPass = true; cfg.cloud = c; toast('Saved. Connecting…'); render(); setTimeout(() => { poll().then(() => view === 'settings' && render()); }, 6000); },
+  cloudOff: async () => { cfg.cloud = { ...cfg.cloud, on: !cfg.cloud.on }; const c = { ...cfg.cloud }; delete c.hasPass; await api('/api/config', { cloud: c }); render(); },
+  cloudCheck: async () => { cfg.cloud = { ...cfg.cloud, check: cfg.cloud.check === false }; const c = { ...cfg.cloud }; delete c.hasPass; await api('/api/config', { cloud: c }); render(); },
+  cloudCode: () => { const c = cfg.cloud; const code = 'REEFCLOUD:' + btoa(JSON.stringify({ h: c.host, w: /hivemq/.test(c.host) ? 8884 : 8084, u: c.user, p: cloudPassDraft || '', i: c.id }));
+    if (navigator.clipboard && isSecureContext) navigator.clipboard.writeText(code).then(() => toast('Setup code copied'), () => prompt('Copy this code', code)); else prompt('Copy this setup code to your phone', code); },
+  alertSave: async () => { const t = $('#alertTopic').value.trim().replace(/[^A-Za-z0-9_-]/g, ''); cfg.alerts = { ...(cfg.alerts || {}), topic: t }; await api('/api/config', { alerts: cfg.alerts }); toast(t ? 'Alerts on. Subscribe to ' + t + ' in ntfy.' : 'Alerts off'); render(); },
+  alertTest: async () => { try { await api('/api/alerts/test', {}); toast('Test sent. Check ntfy in a few seconds.'); } catch (e) { toast(e.message); } },
+  passSave: async () => { const v = $('#appPass').value; if (v.length < 4) return toast('Use at least 4 characters'); if (!confirm('Set this password? Your phone will ask for it next (user name: reef).')) return; await api('/api/config', { appPass: v }); toast('Password set'); setTimeout(() => location.reload(), 800); },
+  passClear: async () => { if (!confirm('Remove the app password?')) return; await api('/api/config', { appPass: '' }); toast('Password removed'); await reloadCfg(); },
+  backup: () => { const keys = BK_KEYS.filter(k => cfg[k] !== undefined), o = { reefBackup: 1, fw: cfg.fw, from: cfg.hostname, saved: new Date().toISOString() }; keys.forEach(k => o[k] = cfg[k]);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 1)], { type: 'application/json' })); a.download = `${cfg.hostname}-backup-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); toast('Backup saved'); },
+  restore: () => { const f = $('#bkFile'); f.value = ''; f.onchange = async () => { const file = f.files[0]; if (!file) return; let o; try { o = JSON.parse(await file.text()); } catch (e) { return toast('That file isn\'t a backup'); }
+    if (!o.reefBackup) return toast('That file isn\'t a reef light backup'); if (!confirm(`Load the backup from ${o.from || 'a light'} (${(o.saved || '').slice(0, 10)})? It replaces this light's schedules, modes, effects and channel setup.`)) return;
+    const body = {}; BK_KEYS.forEach(k => { if (o[k] !== undefined) body[k] = o[k]; }); if (body.accl) body.accl = { ...body.accl, on: false };
+    try { const r = await api('/api/config', body); if (r.reboot) { toast('Restored. Restarting…'); setTimeout(() => location.reload(), 9000); } else { toast('Backup restored'); await reloadCfg(); } } catch (e) { toast('Not restored: ' + e.message); } }; f.click(); },
+  reset: async () => { if (!confirm('Erase all settings, schedules and Wi-Fi?')) return; await api('/api/reset', {}); toast('Reset. Join "ReefLight-Setup" to set up again.'); },
+};
+const BK_KEYS = ['tz', 'master', 'invert', 'channels', 'programs', 'week', 'stagger', 'moon', 'clouds', 'storm', 'accl', 'fadeSec', 'modes', 'sweepMin', 'temp', 'fan', 'away'];
+const theme = () => localStorage.getItem('theme') || 'dark';
+function applyTheme() { const t = theme(), light = t === 'light' || (t === 'auto' && matchMedia('(prefers-color-scheme: light)').matches); document.documentElement.dataset.theme = light ? 'light' : 'dark'; document.querySelector('meta[name=theme-color]').content = light ? '#eef3f8' : '#06101b'; }
+applyTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
+const INPUT = {
+  awayDate: async el => { if (!el.value) return; const [y, m, d] = el.value.split('-').map(Number); cfg.away.until = Math.round(Date.UTC(y, m - 1, d) / 864e5) - 1; await api('/api/config', { away: cfg.away }); toast('Back to normal on ' + dayLabel(cfg.away.until + 1)); await reloadCfg(); },
+  awayLevel: async el => { cfg.away.level = +el.value; await api('/api/config', { away: cfg.away }); toast('Away brightness ' + el.value + '%'); },
+  manI: el => { man.I = +el.value; $('#ival').textContent = man.I + '%'; updDial(); sendManual(); },
+  manCh: el => { man.v[+el.dataset.arg] = +el.value; $('#cv' + el.dataset.arg).textContent = el.value + '%'; sendManual(); },
+  progSel: el => { if (dirty && !confirm('Discard unsaved changes?')) { el.value = edit.prog; return; } edit.prog = +el.value; edit.sel = 0; dirty = false; loadEdit(); render(); },
+  ptTime: el => { if (!el.value) return; const p = work.points[edit.sel]; p.t = parseT(el.value); work.points.sort((a, b) => a.t - b.t); edit.sel = work.points.indexOf(p); dirty = true; render(); },
+  phT: el => { if (!el.value || !edit.ph) return; edit.ph[el.dataset.arg] = parseT(el.value); fixOrder(edit.ph, el.dataset.arg); phApply(edit.ph); render(); },
+  phCh: el => { const ph = edit.ph, i = +el.dataset.arg; ph.peak[i] = +el.value; $('#pk' + i).textContent = fmtP(+el.value); const mx = Math.max(...ph.peak); $('#phBv').textContent = $('#phSpec').textContent = Math.round(mx) + '%'; document.querySelector('[data-in=phBright]').value = Math.round(mx); phApply(ph); phLive(); },
+  phBright: el => { const ph = edit.ph, mx = Math.max(...ph.peak) || 1, f = +el.value / mx; ph.peak = ph.peak.map(x => Math.round(x * f * 2) / 2);
+    ph.peak.forEach((x, i) => { $('#pk' + i).textContent = x + '%'; document.querySelector(`[data-in=phCh][data-arg="${i}"]`).value = x; }); $('#phBv').textContent = el.value + '%'; $('#phSpec').textContent = el.value + '%'; phApply(ph); phLive(); },
+  phK: el => { const ph = edit.ph, mx = Math.max(...ph.peak) || 50; ph.peak = kelvinMix(+el.value, mx).map(x => Math.round(x * 2) / 2);
+    ph.peak.forEach((x, i) => { $('#pk' + i).textContent = fmtP(x); document.querySelector(`[data-in=phCh][data-arg="${i}"]`).value = x; }); $('#phKv').textContent = (+el.value / 1000).toFixed(1) + 'K'; phApply(ph); phLive(); },
+  phMoon: el => { const ph = edit.ph, i = +el.dataset.arg; ph.moon[i] = +el.value; $('#mn' + i).textContent = fmtP(+el.value); phApply(ph); phLive(); },
+  ptSlide: el => { const i = +el.dataset.arg; work.points[edit.sel].v[i] = +el.value; const n = $('#pv' + i); if (n) n.value = el.value; dirty = true; $('#chart').outerHTML = chartSVG(); bindChart(); enableSave(); },
+  ptVal: el => { const i = +el.dataset.arg, x = clamp(parseFloat(el.value) || 0, 0, 100); work.points[edit.sel].v[i] = x; const r = document.querySelector(`[data-in=ptSlide][data-arg="${i}"]`); if (r) r.value = x; dirty = true; $('#chart').outerHTML = chartSVG(); bindChart(); document.querySelector('[data-act=saveProg]').disabled = false; document.querySelector('[data-act=revert]').disabled = false; },
+  simpleT: el => { if (!el.value) return; work.simple[el.dataset.arg] = parseT(el.value); applySimple(); $('#chart').outerHTML = chartSVG(); enableSave(); },
+  simpleK: el => { work.simple.K = +el.value; $('#spK').textContent = (work.simple.K / 1000).toFixed(1) + 'K'; applySimple(); $('#chart').outerHTML = chartSVG(); enableSave(); },
+  simpleI: el => { work.simple.I = +el.value; $('#spI').textContent = work.simple.I + '%'; applySimple(); $('#chart').outerHTML = chartSVG(); enableSave(); },
+  stagOff: el => { cfg.stagger.offsets[+el.dataset.arg] = clamp(+el.value || 0, -240, 240); saveKeys(['stagger']); $('#chart').outerHTML = chartSVG(); bindChart(); },
+  fxTime: el => { if (!el.value) return; setPath(cfg, el.dataset.arg, parseT(el.value)); saveKeys([el.dataset.arg.split('.')[0]]); },
+  fxNum: el => { setPath(cfg, el.dataset.arg, +el.value); saveKeys([el.dataset.arg.split('.')[0]]); },
+  master: el => { cfg.master = +el.value; $('#mval').textContent = el.value + '%'; saveKeys(['master']); },
+  fadeSec: el => { cfg.fadeSec = +el.value; $('#fval').textContent = el.value + ' s'; saveKeys(['fadeSec']); },
+  chEdit: el => { const [i, k] = el.dataset.arg.split('.'); setDraft.channels[+i][k] = el.value; },
+  tempEdit: el => { setDraft.temp[el.dataset.arg] = +el.value; },
+  fanEdit: el => { setDraft.fan[el.dataset.arg] = +el.value; },
+};
+function enableSave() { document.querySelectorAll('[data-act=saveProg],[data-act=revert]').forEach(b => b.disabled = false); }
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el && !el.disabled && ACT[el.dataset.act]) { e.preventDefault(); ACT[el.dataset.act](el, e); } });
+document.addEventListener('input', e => { const el = e.target.closest('[data-in]'); if (el && INPUT[el.dataset.in] && el.type === 'range') INPUT[el.dataset.in](el, e); });
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-in]'); if (el && INPUT[el.dataset.in] && el.type !== 'range') INPUT[el.dataset.in](el, e);
+  if (e.target.id === 'tzSel') $('#tzCustom').style.display = e.target.value ? 'none' : '';
+});
+function after() { renderStatus(); if (view === 'manual') bindDial(); if (view === 'schedule') { const g = $('#gwrap'); if (g) { dayBig = { w: g.clientWidth, h: g.clientHeight }; g.insertAdjacentHTML('afterbegin', dayArea(work, true)); } bindChart(); bindDay(); } }
+
+// ---------------------------------------------------------------- data
+async function reloadCfg() { cfg = await api('/api/config'); if (!dirty) loadEdit(); await poll(); render(); }
+let failCount = 0;
+async function poll() {
+  try { st = await api('/api/state'); failCount = 0; }
+  catch (e) { if (++failCount > 2) $('#status').innerHTML = '<span class="dot bad"></span><span>Not reachable</span>'; return; }
+  if (previewing) return;
+  renderStatus();
+  // Views without inputs refresh fully; others only touch live numbers.
+  if (view === 'home' || view === 'accl') $('#main').innerHTML = banner() + VIEWS[view]();
+  else if (view === 'effects') { /* values update on next navigation */ }
+}
+async function pollPeers() {
+  if (!st || !st.peers || !st.peers.length) return;
+  await Promise.all(st.peers.map(async p => {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 2500);
+    try { const r = await fetch(`http://${p.host}/api/state`, { signal: ctl.signal }); peerStates[p.host] = await r.json(); }
+    catch (e) { peerStates[p.host] = { err: true }; } finally { clearTimeout(t); }
+  }));
+}
+(async function boot() {
+  render();
+  if (REMOTE) {
+    if (!rconn || !rconn.light) return remoteSetup();
+    try { await mqConnect(rconn); } catch (e) { return remoteSetup(e.message); }
+  }
+  try { cfg = await api('/api/config'); } catch (e) { $('#main').innerHTML = `<p class="empty">Could not reach the controller: ${esc(e.message)}</p>`; return; }
+  loadEdit(); await poll(); render();
+  setInterval(poll, REMOTE ? 3000 : 2000); if (!REMOTE) { setInterval(pollPeers, 5000); pollPeers(); }
+})();
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (edit.big && view === 'schedule') render(); }, 150); });
+['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+ "name": "Reef Light (remote)",
+ "short_name": "Reef",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#06101b",
+ "theme_color": "#06101b",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  }
+ ]
+}
