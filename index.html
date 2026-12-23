@@ -302,7 +302,18 @@ async function rapi(path, body, retry) {
   return j;
 }
 const saveRconn = () => { try { localStorage.setItem('reefRemote', JSON.stringify(rconn)); } catch (e) {} };
-function decodeCloud(code) { try { const d = JSON.parse(decodeURIComponent(escape(atob(code.trim().replace(/^REEFCLOUD:/, ''))))); return d.h && d.i ? d : null; } catch (e) { return null; } }
+function decodeCloud(code) {   // forgiving: survives line breaks, spaces, smart punctuation and extra text around it
+  try {
+    let x = String(code || '').replace(/[\s\u200b-\u200d\ufeff]/g, ''); const k = x.toUpperCase().lastIndexOf('REEFCLOUD');
+    if (k >= 0) x = x.slice(k + 9); x = x.replace(/^[:：]/, '').replace(/-/g, '+').replace(/_/g, '/').replace(/[^A-Za-z0-9+/]/g, ''); while (x.length % 4) x += '=';
+    const d = JSON.parse(decodeURIComponent(escape(atob(x)))); return d.h && d.i ? d : null;
+  } catch (e) { return null; }
+}
+async function rConnect(d, msgEl) {
+  rconn = { ...d, light: null }; toast('Connecting…');
+  try { await mqConnect(rconn); saveRconn(); renderRemote(); setTimeout(() => { const on = Object.entries(mqLights).filter(([, v]) => v.on); if (on.length === 1) ACT.rPick({ dataset: { arg: on[0][0] } }); }, 2500); }
+  catch (e) { mq = null; remoteSetup(e.message); }
+}
 let renderRemote = null;
 async function remoteSetup(msg) {   // sign-in screen for the remote app
   renderRemote = () => {
@@ -310,7 +321,7 @@ async function remoteSetup(msg) {   // sign-in screen for the remote app
     const list = mq ? (lights.length ? lights.map(([n, v]) => `<button class="row tpl" data-act="rPick" data-arg="${esc(n)}"><span class="lbl"><b>${esc(n)}</b><small>Online · firmware ${esc(v.fw || '')}</small></span>${ico('back', 18)}</button>`).join('') : '<div class="pb"><p class="hint" style="margin:0">Looking for your lights… Make sure Remote access is on in the light\'s Settings.</p></div>') : '';
     $('#main').innerHTML = mq ? panel('Pick a light', list)
       : panel('Connect to your lights', `<div class="pb"><p class="hint" style="margin:0 0 10px">${msg ? `<b style="color:#ff8a80">${esc(msg)}</b><br>` : ''}On your home Wi-Fi, open the light's app › Settings › Remote access › Copy phone setup code, then paste it here.</p>
-        <textarea class="f" id="rCode" rows="3" placeholder="REEFCLOUD:…" style="width:100%;font-size:16px"></textarea>
+        <textarea class="f" id="rCode" rows="3" placeholder="REEFCLOUD:…" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="width:100%;font-size:16px"></textarea>
         <label class="fld" style="margin-top:8px"><span>Broker password (if the code has none)</span><input class="f" id="rPass" type="password" autocomplete="current-password"></label>
         <div class="btns" style="margin-top:10px"><button class="btn pri" data-act="rGo">Connect</button></div></div>`);
   };
@@ -723,6 +734,7 @@ function chSliders(v, act, idp, max = 100, step = 0.5) {
 }
 // ---------------------------------------------------------------- remote access settings
 let cloudPassDraft = '';
+const REMOTE_URL = 'https://ryandemian-lab.github.io/reef-remote/';
 const CLOUD_ST = { 2: ['ok', 'Connected. Reachable from anywhere.'], 1: ['warn', 'Connecting…'], 0: ['warn', 'Off'], '-100': ['bad', 'Can’t reach the broker. Check the address, or turn off the certificate check below.'], '-4': ['bad', 'Wrong user name or password.'], '-5': ['bad', 'The broker refused this login.'] };
 function cloudPanel() {
   const c = cfg.cloud || {}, set = !!c.host, sv = st && st.cloud != null ? st.cloud : 1, [cls, txt] = CLOUD_ST[c.on ? sv : 0] || ['bad', 'Error ' + sv];
@@ -732,8 +744,8 @@ function cloudPanel() {
     <div class="grid2"><label class="fld" style="grid-column:1/-1"><span>Broker address</span><input class="f" id="clHost" value="${esc(c.host || '')}" placeholder="xxxxxx.ala.us-east-1.emqxsl.com" autocapitalize="off" autocorrect="off"></label>
     <label class="fld"><span>User name</span><input class="f" id="clUser" value="${esc(c.user || '')}" autocapitalize="off" autocorrect="off"></label>
     <label class="fld"><span>Password</span><input class="f" id="clPass" type="password" placeholder="${c.hasPass ? 'Saved' : ''}" autocomplete="new-password"></label></div>
-    <div class="btns" style="margin-top:10px"><button class="btn pri" data-act="cloudSave">${set ? 'Save' : 'Turn on'}</button>${set ? '<button class="btn" data-act="cloudCode">Copy phone setup code</button>' : ''}</div>
-    ${set ? `<p class="hint">On your phone, open the remote app and paste the setup code. ${cloudPassDraft ? 'It includes the password.' : 'Type the password again above and Save first if you want it included in the code.'}</p>
+    <div class="btns" style="margin-top:10px"><button class="btn pri" data-act="cloudSave">${set ? 'Save' : 'Turn on'}</button>${set ? '<button class="btn" data-act="cloudOpen">Open remote app</button>' : ''}</div>
+    ${set ? `<p class="hint"><b>Open remote app</b> sets up this phone in one tap: then add that page to your Home Screen for when you're away. ${cloudPassDraft ? 'The password goes with it.' : 'Type the password again above and Save first so it goes with it, or enter it on the next page.'} For another phone, <button class="lnk" data-act="cloudCode">copy a setup code</button>.</p>
     <div class="row" style="padding:6px 0 0"><span class="lbl"><b>Check the broker's certificate</b><small>Keep on. Turn off only if it can't connect.</small></span>${sw(c.check !== false, 'cloudCheck', 'Check certificate')}</div>` : ''}</div>`);
 }
 // ---------------------------------------------------------------- templates, history, sharing
@@ -1240,8 +1252,7 @@ const ACT = {
   awayTog: async () => { const a = cfg.away = cfg.away || { on: false, until: 0, level: 70 }; if (st && st.away) a.on = false; else { a.on = true; a.until = (st ? st.day : 0) + 6; a.level = a.level || 70; }
     await api('/api/config', { away: a }); toast(a.on ? 'Away mode on for a week' : 'Away mode off'); await reloadCfg(); },
   alertNew: () => { const r = crypto.getRandomValues(new Uint8Array(9)); $('#alertTopic').value = 'reef-' + [...r].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''); },
-  rGo: async () => { const d = decodeCloud($('#rCode').value || ''); if (!d) return toast('That code didn’t work'); if (!d.p) d.p = $('#rPass').value; if (!d.p) return toast('Enter the broker password');
-    rconn = { ...d, light: null }; toast('Connecting…'); try { await mqConnect(rconn); saveRconn(); renderRemote(); setTimeout(() => { const on = Object.entries(mqLights).filter(([, v]) => v.on); if (on.length === 1) ACT.rPick({ dataset: { arg: on[0][0] } }); }, 2500); } catch (e) { mq = null; remoteSetup(e.message); } },
+  rGo: async () => { const d = decodeCloud($('#rCode').value || ''); if (!d) return toast('That code didn’t work. Copy it again, or use Open remote app at home.'); if (!d.p) d.p = $('#rPass').value; if (!d.p) return toast('Enter the broker password'); rConnect(d); },
   rPick: el => { rconn.light = el.dataset.arg; saveRconn(); location.reload(); },
   rSwitch: () => { rconn.light = null; saveRconn(); location.reload(); },
   rOut: () => { if (!confirm('Sign out of remote access on this phone?')) return; localStorage.removeItem('reefRemote'); location.reload(); },
@@ -1251,6 +1262,8 @@ const ACT = {
     await api('/api/config', { cloud: c }); delete c.pass; c.hasPass = true; cfg.cloud = c; toast('Saved. Connecting…'); render(); setTimeout(() => { poll().then(() => view === 'settings' && render()); }, 6000); },
   cloudOff: async () => { cfg.cloud = { ...cfg.cloud, on: !cfg.cloud.on }; const c = { ...cfg.cloud }; delete c.hasPass; await api('/api/config', { cloud: c }); render(); },
   cloudCheck: async () => { cfg.cloud = { ...cfg.cloud, check: cfg.cloud.check === false }; const c = { ...cfg.cloud }; delete c.hasPass; await api('/api/config', { cloud: c }); render(); },
+  cloudOpen: () => { const c = cfg.cloud; const code = btoa(JSON.stringify({ h: c.host, w: /hivemq/.test(c.host) ? 8884 : 8084, u: c.user, p: cloudPassDraft || '', i: c.id }));
+    location.href = (c.url || REMOTE_URL) + '#setup=' + encodeURIComponent(code); },
   cloudCode: () => { const c = cfg.cloud; const code = 'REEFCLOUD:' + btoa(JSON.stringify({ h: c.host, w: /hivemq/.test(c.host) ? 8884 : 8084, u: c.user, p: cloudPassDraft || '', i: c.id }));
     if (navigator.clipboard && isSecureContext) navigator.clipboard.writeText(code).then(() => toast('Setup code copied'), () => prompt('Copy this code', code)); else prompt('Copy this setup code to your phone', code); },
   alertSave: async () => { const t = $('#alertTopic').value.trim().replace(/[^A-Za-z0-9_-]/g, ''); cfg.alerts = { ...(cfg.alerts || {}), topic: t }; await api('/api/config', { alerts: cfg.alerts }); toast(t ? 'Alerts on. Subscribe to ' + t + ' in ntfy.' : 'Alerts off'); render(); },
@@ -1329,6 +1342,8 @@ async function pollPeers() {
 (async function boot() {
   render();
   if (REMOTE) {
+    const hs = location.hash.match(/^#setup=(.+)$/);
+    if (hs) { history.replaceState(null, '', location.pathname); const d = decodeCloud(decodeURIComponent(hs[1])); if (d) { if (!d.p && rconn && rconn.h === d.h) d.p = rconn.p; remoteSetup(); if (d.p) return rConnect(d); toast('Code received. Enter the broker password.'); setTimeout(() => { const c = $('#rCode'); if (c) c.value = 'REEFCLOUD:' + hs[1].replace(/^REEFCLOUD:/, ''); }, 50); return; } }
     if (!rconn || !rconn.light) return remoteSetup();
     try { await mqConnect(rconn); } catch (e) { return remoteSetup(e.message); }
   }
