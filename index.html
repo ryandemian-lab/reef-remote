@@ -282,7 +282,7 @@ async function mqConnect(c) {
     const url = c.h.includes('://') ? c.h : `wss://${c.h}:${c.w || 8084}/mqtt`;
     const cl = mqtt.connect(url, { username: c.u, password: c.p, clientId: 'reefapp-' + Math.random().toString(36).slice(2, 10), reconnectPeriod: 3000, connectTimeout: 12000 });
     const fail = setTimeout(() => { cl.end(true); no(new Error('no answer from the broker')); }, 15000);
-    cl.on('connect', () => { clearTimeout(fail); mq = cl; cl.subscribe(`reeflight/${c.i}/+/online`); if (c.light) cl.subscribe(`reeflight/${c.i}/${c.light}/res`); setTimeout(sweepGhosts, 3000); ok(cl); });
+    cl.on('connect', () => { clearTimeout(fail); mq = cl; cl.subscribe(`reeflight/${c.i}/+/online`); if (c.light) cl.subscribe(`reeflight/${c.i}/${c.light}/res`); setTimeout(sweepGhosts, 5000); ok(cl); });
     cl.on('error', e => { clearTimeout(fail); cl.end(true); no(new Error(/auth|not authori[sz]ed|bad user/i.test(e.message) ? 'wrong user name or password' : e.message)); });
     cl.on('message', (t, m) => {
       const parts = t.split('/'), txt = m.toString();
@@ -293,7 +293,7 @@ async function mqConnect(c) {
 }
 // A light renamed or set up again can leave an "online" note under its old name. Ask each listed light to answer;
 // clear the note of any that stays silent twice. A real light re-posts its note when it reconnects, and every 5 minutes.
-let ghostsSwept = false;
+let ghostsSwept = false, lightCheck = {};
 function rPing(name) {
   const base = `reeflight/${rconn.i}/${name}/`, id = Math.random().toString(36).slice(2, 12), req = { id, m: 'GET', p: '/api/state' };
   if (rconn.ap) req.a = 'Basic ' + btoa('reef:' + rconn.ap);
@@ -304,10 +304,11 @@ async function sweepGhosts() {
   if (ghostsSwept || !mq || !rconn) return; ghostsSwept = true;
   const names = Object.entries(mqLights).filter(([n, v]) => v && v.on && n !== rconn.light).map(([n]) => n);
   await Promise.all(names.map(async n => {
-    if (await rPing(n) || await rPing(n)) return;
-    mq.publish(`reeflight/${rconn.i}/${n}/online`, '', { retain: true }); delete mqLights[n];
+    lightCheck[n] = 'checking…';
+    if (await rPing(n) || await rPing(n)) { lightCheck[n] = 'answers'; return; }
+    lightCheck[n] = 'no answer'; mq.publish(`reeflight/${rconn.i}/${n}/online`, '', { retain: true, qos: 1 }); delete mqLights[n];
   }));
-  if (names.length) { if (cfg && st) renderStatus(); if (view === 'settings' || !cfg) renderRemote?.(); }
+  if (cfg && st) { renderStatus(); if (view === 'settings') render(); } else renderRemote?.();
 }
 async function rapi(path, body, retry) {
   if (!mq) await mqConnect(rconn);
@@ -1145,7 +1146,8 @@ VIEWS.settings = () => {
       <div style="display:flex;gap:8px"><input class="f num" id="alertTopic" value="${esc((cfg.alerts && cfg.alerts.topic) || '')}" placeholder="Tap New to make a private topic" autocomplete="off" style="flex:1"><button class="btn" data-act="alertNew">New</button></div>
       <div class="btns" style="margin-top:8px"><button class="btn" data-act="alertSave">Save topic</button><button class="btn" data-act="alertTest" ${cfg.alerts && cfg.alerts.topic ? '' : 'disabled'}>Send test</button></div>
       <p class="hint">Anyone who knows the topic can read the alerts, so keep the random one. Leave it empty to turn alerts off.</p></div>`)}
-    ${REMOTE ? panel('Remote connection', `<div class="pb"><p class="hint" style="margin:0 0 10px">You're controlling <b>${esc(rconn.light)}</b> over the internet through your broker. Firmware updates only work on your home Wi-Fi.</p><div class="btns"><button class="btn" data-act="rSwitch">Switch light</button><button class="btn danger ghost" data-act="rOut">Sign out</button></div></div>`) : cloudPanel()}
+    ${REMOTE ? panel('Remote connection', `<div class="pb"><p class="hint" style="margin:0 0 10px">You're controlling <b>${esc(rconn.light)}</b> over the internet through your broker. Firmware updates only work on your home Wi-Fi.</p><div class="btns"><button class="btn" data-act="rSwitch">Switch light</button><button class="btn danger ghost" data-act="rOut">Sign out</button></div></div>
+      ${Object.keys(mqLights).length > 1 ? `<div class="pb" style="border-top:1px solid var(--line)"><p class="hint" style="margin:0 0 6px">Lights on this account. <b>Forget</b> removes an old entry, for example from before a rename. A real light adds itself back within 5 minutes.</p>${Object.keys(mqLights).sort().map(n => `<div class="kv"><span>${esc(n)}${n === rconn.light ? ' · this one' : ''}${lightCheck[n] ? ' · ' + lightCheck[n] : ''}</span>${n === rconn.light ? '' : `<button class="lnk" data-act="rForget" data-arg="${esc(n)}">Forget</button>`}</div>`).join('')}</div>` : ''}`) : cloudPanel()}
     ${panel('App password', `<div class="pb"><p class="hint" style="margin:0 0 10px">${cfg.hasAppPass ? 'A password is set. Your phone asks for it once (user name <b>reef</b>).' : 'Off. Anyone on your Wi-Fi can open the app.'} Use the same password on linked lights so they can still sync.</p>
       <div style="display:flex;gap:8px"><input class="f" id="appPass" type="password" placeholder="${cfg.hasAppPass ? 'New password' : 'Choose a password'}" autocomplete="new-password" style="flex:1"><button class="btn" data-act="passSave">Set</button></div>
       ${cfg.hasAppPass ? '<div class="btns" style="margin-top:8px"><button class="btn danger ghost" data-act="passClear">Remove password</button></div>' : ''}
@@ -1305,6 +1307,7 @@ const ACT = {
   rGo: async () => { const d = decodeCloud($('#rCode').value || ''); if (!d) return toast('That code didn’t work. Copy it again, or use Open remote app at home.'); if (!d.p) d.p = $('#rPass').value; if (!d.p) return toast('Enter the broker password'); rConnect(d); },
   rPick: el => { rconn.light = el.dataset.arg; saveRconn(); location.reload(); },
   noop: () => {},
+  rForget: el => { const n = el.dataset.arg; if (!mq || !confirm('Forget ' + n + '?')) return; mq.publish(`reeflight/${rconn.i}/${n}/online`, '', { retain: true, qos: 1 }); delete mqLights[n]; toast('Forgot ' + n); render(); },
   lightGo: el => { const id = el.dataset.arg; if (REMOTE) { rconn.light = id; saveRconn(); location.reload(); } else location.href = 'http://' + id + '/'; },
   rSwitch: () => { rconn.light = null; saveRconn(); location.reload(); },
   rOut: () => { if (!confirm('Sign out of remote access on this phone?')) return; localStorage.removeItem('reefRemote'); location.reload(); },
