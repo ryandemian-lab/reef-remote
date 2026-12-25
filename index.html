@@ -282,14 +282,32 @@ async function mqConnect(c) {
     const url = c.h.includes('://') ? c.h : `wss://${c.h}:${c.w || 8084}/mqtt`;
     const cl = mqtt.connect(url, { username: c.u, password: c.p, clientId: 'reefapp-' + Math.random().toString(36).slice(2, 10), reconnectPeriod: 3000, connectTimeout: 12000 });
     const fail = setTimeout(() => { cl.end(true); no(new Error('no answer from the broker')); }, 15000);
-    cl.on('connect', () => { clearTimeout(fail); mq = cl; cl.subscribe(`reeflight/${c.i}/+/online`); if (c.light) cl.subscribe(`reeflight/${c.i}/${c.light}/res`); ok(cl); });
+    cl.on('connect', () => { clearTimeout(fail); mq = cl; cl.subscribe(`reeflight/${c.i}/+/online`); if (c.light) cl.subscribe(`reeflight/${c.i}/${c.light}/res`); setTimeout(sweepGhosts, 3000); ok(cl); });
     cl.on('error', e => { clearTimeout(fail); cl.end(true); no(new Error(/auth|not authori[sz]ed|bad user/i.test(e.message) ? 'wrong user name or password' : e.message)); });
     cl.on('message', (t, m) => {
       const parts = t.split('/'), txt = m.toString();
-      if (parts[3] === 'online') { try { mqLights[parts[2]] = JSON.parse(txt); } catch (e) {} if (view === 'settings' || !cfg) renderRemote?.(); return; }
+      if (parts[3] === 'online') { if (!txt) delete mqLights[parts[2]]; else try { mqLights[parts[2]] = JSON.parse(txt); } catch (e) {} if (view === 'settings' || !cfg) renderRemote?.(); return; }
       if (parts[3] === 'res') { try { const r = JSON.parse(txt), w = mqWait[r.id]; if (w) { delete mqWait[r.id]; w(r); } } catch (e) {} }
     });
   });
+}
+// A light renamed or set up again can leave an "online" note under its old name. Ask each listed light to answer;
+// clear the note of any that stays silent twice. A real light re-posts its note when it reconnects, and every 5 minutes.
+let ghostsSwept = false;
+function rPing(name) {
+  const base = `reeflight/${rconn.i}/${name}/`, id = Math.random().toString(36).slice(2, 12), req = { id, m: 'GET', p: '/api/state' };
+  if (rconn.ap) req.a = 'Basic ' + btoa('reef:' + rconn.ap);
+  mq.subscribe(base + 'res');
+  return new Promise(ok => { const t = setTimeout(() => { delete mqWait[id]; ok(false); }, 9000); mqWait[id] = () => { clearTimeout(t); ok(true); }; mq.publish(base + 'req', JSON.stringify(req)); });
+}
+async function sweepGhosts() {
+  if (ghostsSwept || !mq || !rconn) return; ghostsSwept = true;
+  const names = Object.entries(mqLights).filter(([n, v]) => v && v.on && n !== rconn.light).map(([n]) => n);
+  await Promise.all(names.map(async n => {
+    if (await rPing(n) || await rPing(n)) return;
+    mq.publish(`reeflight/${rconn.i}/${n}/online`, '', { retain: true }); delete mqLights[n];
+  }));
+  if (names.length) { if (cfg && st) renderStatus(); if (view === 'settings' || !cfg) renderRemote?.(); }
 }
 async function rapi(path, body, retry) {
   if (!mq) await mqConnect(rconn);
