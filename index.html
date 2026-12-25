@@ -755,7 +755,13 @@ function chSliders(v, act, idp, max = 100, step = 0.5) {
     <input type="range" min="0" max="${max}" step="${step}" value="${v[i] || 0}" data-in="${act}" data-arg="${i}" style="accent-color:${esc(c.color)}" aria-label="${esc(c.name)}"><b class="num" id="${idp}${i}" style="text-align:right">${fmtP(v[i] || 0)}</b></div>`).join('');
 }
 // ---------------------------------------------------------------- remote access settings
-let cloudPassDraft = '';
+let cloudPassDraft = '', cloudCodeId = '';
+async function linkedCloudId() {
+  for (const p of (st && st.peers) || []) {
+    try { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 2500); const j = await (await fetch(`http://${p.host}/api/state`, { signal: ctl.signal })).json(); clearTimeout(t); if (j.cloudId) return j.cloudId; } catch (e) {}
+  }
+  return '';
+}
 const REMOTE_URL = 'https://ryandemian-lab.github.io/reef-remote/';
 const CLOUD_ST = { 2: ['ok', 'Connected. Reachable from anywhere.'], 1: ['warn', 'Connecting…'], 0: ['warn', 'Off'], '-100': ['bad', 'Can’t reach the broker. Check the address, or turn off the certificate check below.'], '-4': ['bad', 'Wrong user name or password.'], '-5': ['bad', 'The broker refused this login.'] };
 function cloudPanel() {
@@ -766,6 +772,7 @@ function cloudPanel() {
     <div class="grid2"><label class="fld" style="grid-column:1/-1"><span>Broker address</span><input class="f" id="clHost" value="${esc(c.host || '')}" placeholder="xxxxxx.ala.us-east-1.emqxsl.com" autocapitalize="off" autocorrect="off"></label>
     <label class="fld"><span>User name</span><input class="f" id="clUser" value="${esc(c.user || '')}" autocapitalize="off" autocorrect="off"></label>
     <label class="fld"><span>Password</span><input class="f" id="clPass" type="password" placeholder="${c.hasPass ? 'Saved' : ''}" autocomplete="new-password"></label></div>
+    ${set ? '' : `<label class="fld" style="margin-top:8px"><span>Or paste the setup code from your other light (fills in everything)</span><input class="f" id="clCode" placeholder="REEFCLOUD:…" autocapitalize="off" autocorrect="off" data-in="cloudPaste"></label>`}
     <div class="btns" style="margin-top:10px"><button class="btn pri" data-act="cloudSave">${set ? 'Save' : 'Turn on'}</button>${set ? '<button class="btn" data-act="cloudOpen">Open remote app</button>' : ''}</div>
     ${set ? `<p class="hint"><b>Open remote app</b> sets up this phone in one tap: then add that page to your Home Screen for when you're away. ${cloudPassDraft ? 'The password goes with it.' : 'Type the password again above and Save first so it goes with it, or enter it on the next page.'} For another phone, <button class="lnk" data-act="cloudCode">copy a setup code</button>.</p>
     <div class="row" style="padding:6px 0 0"><span class="lbl"><b>Check the broker's certificate</b><small>Keep on. Turn off only if it can't connect.</small></span>${sw(c.check !== false, 'cloudCheck', 'Check certificate')}</div>` : ''}</div>`);
@@ -1285,6 +1292,8 @@ const ACT = {
   rOut: () => { if (!confirm('Sign out of remote access on this phone?')) return; localStorage.removeItem('reefRemote'); location.reload(); },
   cloudSave: async () => { const c = { ...(cfg.cloud || {}) }; c.host = $('#clHost').value.trim().replace(/^\w+:\/\//, '').replace(/[:/].*$/, ''); c.user = $('#clUser').value.trim(); const pw = $('#clPass').value; if (pw) { c.pass = pw; cloudPassDraft = pw; }
     if (!c.host || !c.user) return toast('Enter the broker address and user name'); if (!pw && !(cfg.cloud && cfg.cloud.hasPass)) return toast('Enter the password');
+    // Linked lights must share one id, or the remote app only finds one of them: take a linked light's if it has one
+    if (cloudCodeId) c.id = cloudCodeId; else if (!c.id) c.id = await linkedCloudId();
     c.id = c.id || Array.from(crypto.getRandomValues(new Uint8Array(10)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''); c.on = true; c.port = c.port || 8883; c.check = c.check !== false;
     await api('/api/config', { cloud: c }); delete c.pass; c.hasPass = true; cfg.cloud = c; toast('Saved. Connecting…'); render(); setTimeout(() => { poll().then(() => view === 'settings' && render()); }, 6000); },
   cloudOff: async () => { cfg.cloud = { ...cfg.cloud, on: !cfg.cloud.on }; const c = { ...cfg.cloud }; delete c.hasPass; await api('/api/config', { cloud: c }); render(); },
@@ -1336,6 +1345,7 @@ const INPUT = {
   chEdit: el => { const [i, k] = el.dataset.arg.split('.'); setDraft.channels[+i][k] = el.value; },
   tempEdit: el => { setDraft.temp[el.dataset.arg] = tConv(el); },
   fanEdit: el => { setDraft.fan[el.dataset.arg] = tConv(el); },
+  cloudPaste: el => { const d = decodeCloud(el.value); if (!d) return; $('#clHost').value = d.h.replace(/^\w+:\/\//, '').replace(/[:/].*$/, ''); $('#clUser').value = d.u || ''; if (d.p) $('#clPass').value = d.p; cloudCodeId = d.i; toast(d.p ? 'Filled in. Tap Turn on.' : 'Filled in. Type the password, then Turn on.'); },
 };
 function enableSave() { document.querySelectorAll('[data-act=saveProg],[data-act=revert]').forEach(b => b.disabled = false); }
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el && !el.disabled && ACT[el.dataset.act]) { e.preventDefault(); ACT[el.dataset.act](el, e); } });
