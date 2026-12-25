@@ -22,6 +22,7 @@ button,input,select{font:inherit;color:inherit}
 header.top{position:sticky;top:0;z-index:5;background:rgba(9,12,16,.92);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
 .bar{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px;min-height:44px}
 .bar h1{font-size:17px;font-weight:600;margin:0;letter-spacing:-.01em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lsw:empty{display:none}#lsw{margin-top:8px}#lsw .seg button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lsw .seg button .dot{display:inline-block;margin-right:6px;vertical-align:middle}
 .status{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mu);white-space:nowrap}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
 .dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
@@ -253,7 +254,7 @@ button.row.tpl{width:100%;background:none;border:0;border-top:1px solid var(--li
   <h1 id="title">Reef</h1>
   <div class="status" id="status"><span class="dot warn"></span><span>Connecting</span></div>
   <button class="icon-btn" data-act="go" data-arg="settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-</div></header>
+</div><div id="lsw"></div></header>
 <main id="main"></main>
 <nav class="tabs" aria-label="Main"><div class="in" id="tabs"></div></nav>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -448,6 +449,21 @@ function renderStatus() {
   const bad = st && st.peers && st.peers.some(p => p.status !== 'ok' && p.status !== 'waiting');
   $('#status').innerHTML = `<span class="dot ${cls || (bad ? 'warn' : '')}"></span><span>${esc(text)}</span>`;
   $('#title').textContent = cfg ? prettyName(cfg.hostname) : 'Reef';
+  renderSwitcher();
+}
+// One-tap switch between linked lights: at home it opens the other light's own page, remotely it re-targets the broker connection
+function renderSwitcher() {
+  const box = $('#lsw'); if (!box) return;
+  let items = [];
+  if (REMOTE) {
+    if (rconn && rconn.light) items = Object.entries(mqLights).filter(([n, v]) => v && v.on || n === rconn.light).map(([n, v]) => [n, prettyName((v && v.name) || n), n === rconn.light, v && v.on]);
+  } else if (cfg && st && st.peers && st.peers.length) {
+    items = [[cfg.hostname, prettyName(cfg.hostname), true, true]].concat(st.peers.map(p => { const ps = peerStates[p.host]; return [p.host, ps && ps.hostname ? prettyName(ps.hostname) : p.host, false, p.status === 'ok' || (ps && !ps.err)]; }));
+  }
+  if (items.length < 2) { if (box.innerHTML) box.innerHTML = ''; return; }
+  items.sort((x, y) => x[1].localeCompare(y[1]));  // fixed order, so the buttons don't swap places between lights
+  const html = `<div class="seg" role="group" aria-label="Choose a light">${items.map(([id, name, cur, on]) => `<button aria-pressed="${cur}" class="${cur ? 'on' : ''}" data-act="${cur ? 'noop' : 'lightGo'}" data-arg="${esc(id)}"><span class="dot ${on ? '' : 'warn'}"></span>${esc(name)}</button>`).join('')}</div>`;
+  if (box.innerHTML !== html) box.innerHTML = html;
 }
 const prettyName = h => String(h || 'reef').replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
@@ -1263,6 +1279,8 @@ const ACT = {
   alertNew: () => { const r = crypto.getRandomValues(new Uint8Array(9)); $('#alertTopic').value = 'reef-' + [...r].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''); },
   rGo: async () => { const d = decodeCloud($('#rCode').value || ''); if (!d) return toast('That code didn’t work. Copy it again, or use Open remote app at home.'); if (!d.p) d.p = $('#rPass').value; if (!d.p) return toast('Enter the broker password'); rConnect(d); },
   rPick: el => { rconn.light = el.dataset.arg; saveRconn(); location.reload(); },
+  noop: () => {},
+  lightGo: el => { const id = el.dataset.arg; if (REMOTE) { rconn.light = id; saveRconn(); location.reload(); } else location.href = 'http://' + id + '/'; },
   rSwitch: () => { rconn.light = null; saveRconn(); location.reload(); },
   rOut: () => { if (!confirm('Sign out of remote access on this phone?')) return; localStorage.removeItem('reefRemote'); location.reload(); },
   cloudSave: async () => { const c = { ...(cfg.cloud || {}) }; c.host = $('#clHost').value.trim().replace(/^\w+:\/\//, '').replace(/[:/].*$/, ''); c.user = $('#clUser').value.trim(); const pw = $('#clPass').value; if (pw) { c.pass = pw; cloudPassDraft = pw; }
