@@ -376,6 +376,11 @@ const ICON = {
 const ico = (n, s = 20, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 const sw = (on, act, label, arg = '') => `<button class="switch" role="switch" aria-checked="${!!on}" aria-label="${esc(label)}" data-act="${act}" data-arg="${esc(arg)}"></button>`;
 let TU = localStorage.getItem('tempUnit') || 'C';
+function unitFromCfg() {
+  if (!cfg) return;
+  if (cfg.unit === 'C' || cfg.unit === 'F') { TU = cfg.unit; localStorage.setItem('tempUnit', TU); }
+  else if (localStorage.getItem('tempUnit')) { cfg.unit = TU; api('/api/config', { unit: TU }).catch(() => {}); }
+}
 const tU = c => c == null ? c : TU === 'F' ? c * 9 / 5 + 32 : c;          // °C -> shown unit
 const tToC = v => TU === 'F' ? (v - 32) * 5 / 9 : v;                       // shown unit -> °C
 const tD = c => TU === 'F' ? c * 9 / 5 : c;                               // a difference, °C -> shown unit
@@ -1274,7 +1279,7 @@ const ACT = {
   accStart: async () => { try { await api('/api/accl', { action: 'start', ...accEdit }); await reloadCfg(); toast('Acclimation started'); } catch (e) { toast(e.message); } },
   accl: async el => { const a = el.dataset.arg; if (a === 'stop' && !confirm('End acclimation now? The light goes straight to its full schedule.')) return; await api('/api/accl', { action: a }); await reloadCfg(); },
   // settings
-  tempUnit: el => { TU = el.dataset.arg; localStorage.setItem('tempUnit', TU); render(); },
+  tempUnit: el => { TU = el.dataset.arg; localStorage.setItem('tempUnit', TU); if (cfg) { cfg.unit = TU; api('/api/config', { unit: TU }).catch(() => {}); } render(); },
   fanMode: el => { setDraft.fan.mode = el.dataset.arg; render(); },
   invert: async () => { cfg.invert = !cfg.invert; await api('/api/config', { invert: cfg.invert }); render(); },
   syncNow: async () => { await api('/api/sync', {}); toast('Sending to linked lights'); setTimeout(poll, 3000); },
@@ -1378,7 +1383,7 @@ document.addEventListener('change', e => {
 function after() { renderStatus(); if (view === 'manual') bindDial(); if (view === 'schedule') { const g = $('#gwrap'); if (g) { dayBig = { w: g.clientWidth, h: g.clientHeight }; g.insertAdjacentHTML('afterbegin', dayArea(work, true)); } bindChart(); bindDay(); } }
 
 // ---------------------------------------------------------------- data
-async function reloadCfg() { cfg = await api('/api/config'); if (!dirty) loadEdit(); await poll(); render(); }
+async function reloadCfg() { cfg = await api('/api/config'); unitFromCfg(); if (!dirty) loadEdit(); await poll(); render(); }
 let failCount = 0;
 async function poll() {
   try { st = await api('/api/state'); failCount = 0; }
@@ -1406,6 +1411,7 @@ async function pollPeers() {
     try { await mqConnect(rconn); } catch (e) { return remoteSetup(e.message); }
   }
   try { cfg = await api('/api/config'); } catch (e) { $('#main').innerHTML = `<p class="empty">Could not reach the controller: ${esc(e.message)}</p>`; return; }
+  unitFromCfg();
   loadEdit(); await poll(); render();
   setInterval(poll, REMOTE ? 3000 : 2000); if (!REMOTE) { setInterval(pollPeers, 5000); pollPeers(); }
 })();
