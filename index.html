@@ -22,7 +22,7 @@ button,input,select{font:inherit;color:inherit}
 header.top{position:sticky;top:0;z-index:5;background:rgba(9,12,16,.92);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
 .bar{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px;min-height:44px}
 .bar h1{font-size:17px;font-weight:600;margin:0;letter-spacing:-.01em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lsw:empty{display:none}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.lcard{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}.lcard.off{opacity:.6}.lcard .lh{display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcard .lm{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcard .lb{font-size:40px;font-weight:300;line-height:1}.lcard .lb small{font-size:16px;color:var(--mu)}.lcard .meq{width:100%}.lcard .kv{font-size:12px;margin:0}.lcard .btn{min-height:36px;font-size:13px;margin-top:2px}.fwl{margin:6px 0 0;padding:0;list-style:none;font-size:13px}.fwl li{display:flex;justify-content:space-between;gap:8px;padding:3px 0}#lsw{margin-top:8px}#lsw .seg button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lsw .seg button .dot{display:inline-block;margin-right:6px;vertical-align:middle}
+#lsw:empty{display:none}.scope{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:12px}.scope.one{border-color:rgba(255,207,122,.35)}.scope span{flex:1}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.lcard{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}.lcard.off{opacity:.6}.lcard .lh{display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcard .lm{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcard .lb{font-size:40px;font-weight:300;line-height:1}.lcard .lb small{font-size:16px;color:var(--mu)}.lcard .meq{width:100%}.lcard .kv{font-size:12px;margin:0}.lcard .btn{min-height:36px;font-size:13px;margin-top:2px}.fwl{margin:6px 0 0;padding:0;list-style:none;font-size:13px}.fwl li{display:flex;justify-content:space-between;gap:8px;padding:3px 0}#lsw{margin-top:8px}#lsw .seg button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lsw .seg button .dot{display:inline-block;margin-right:6px;vertical-align:middle}
 .status{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mu);white-space:nowrap}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
 .dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
@@ -347,7 +347,9 @@ async function remoteSetup(msg) {   // sign-in screen for the remote app
   };
   renderRemote();
 }
+const LOCAL_PATHS = /^\/api\/(config|schedule|override|override\/clear|storm|feed|accl)$/;
 async function api(path, body) {
+  if (body !== undefined && !bothScope() && linked() && LOCAL_PATHS.test(path)) path += '?only=1';
   if (REMOTE) return rapi(path, body);
   const opt = body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
   const r = await fetch(path, opt); const j = await r.json().catch(() => ({}));
@@ -438,8 +440,21 @@ const schedVals = (prog, m) => cfg.channels.map((_, i) => progAt(prog, i, m - sh
 let cfg = null, st = null, view = 'home', peerStates = {}, dirty = false, previewing = false;
 // 'both' = the side-by-side overview of every linked light; 'home' = this light on its own.
 let homeV = 'home', otherStates = {};
-const ONE = /#one\b/.test(location.hash) || sessionStorage.getItem('reefOne') === '1';
-sessionStorage.removeItem('reefOne'); if (/#one\b/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+const linked = () => !!(st && st.peers && st.peers.length) || (REMOTE && Object.entries(mqLights).some(([n, v]) => v && v.on && rconn && n !== rconn.light));
+const bothScope = () => homeV === 'both' && linked();
+function scopeNote() {
+  if (!cfg || !st || !linked() || view === 'both') return '';
+  const others = lightList().filter(l => !l.me).map(l => l.name);
+  if (view === 'settings') return bothScope()
+    ? `<div class="scope"><span>Time zone, brightness cap and °C/°F apply to <b>both lights</b>. Wi-Fi, channels, sensor and fan are per light: these are <b>${esc(prettyName(cfg.hostname))}</b>'s.</span></div>`
+    : `<div class="scope one"><span>Settings for <b>${esc(prettyName(cfg.hostname))}</b> only.</span><button class="lnk" data-act="lightGo" data-arg="">Both lights</button></div>`;
+  return bothScope()
+    ? `<div class="scope">${ico('bars', 14, 'var(--ac)')}<span>Changes here apply to <b>both lights</b>${others.length ? ` (${esc(prettyName(cfg.hostname))} and ${esc(others.join(', '))})` : ''}.</span></div>`
+    : `<div class="scope one"><span>Adjusting <b>${esc(prettyName(cfg.hostname))}</b> only. Changes stay on this light.</span><button class="lnk" data-act="lightGo" data-arg="">Both lights</button></div>`;
+}
+const ONE_TAB = ((location.hash.match(/^#one-?(\w*)/) || [])[1]) || sessionStorage.getItem('reefOne') || '';
+const ONE = /^#one/.test(location.hash) || !!sessionStorage.getItem('reefOne');
+sessionStorage.removeItem('reefOne'); if (/^#one/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
 let edit = { prog: 0, sel: 0, ch: 0, simple: false };   // schedule editor
 let man = { mode: 'kelvin', K: 14000, I: 70, v: [], hold: 60 };
 let accEdit = { start: 50, end: 100, days: 30 };
@@ -454,7 +469,7 @@ function go(v) {
 }
 function render() {
   $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="${view === k || (k === 'home' && (view === 'manual' || view === 'both')) ? 'on' : ''}" data-act="go" data-arg="${k}" ${view === k ? 'aria-current="page"' : ''}>${ico(k === 'accl' ? 'accl' : k, 22)}<span>${l}</span></button>`).join('');
-  $('#main').innerHTML = banner() + (VIEWS[view] || VIEWS.home)();
+  $('#main').innerHTML = banner() + scopeNote() + (VIEWS[view] || VIEWS.home)();
   after();
 }
 function banner() {
@@ -478,7 +493,7 @@ function renderStatus() {
   const [cls, text] = modeLine();
   const bad = st && st.peers && st.peers.some(p => p.status !== 'ok' && p.status !== 'waiting');
   $('#status').innerHTML = `<span class="dot ${cls || (bad ? 'warn' : '')}"></span><span>${esc(text)}</span>`;
-  $('#title').textContent = view === 'both' ? 'Both lights' : cfg ? prettyName(cfg.hostname) : 'Reef';
+  $('#title').textContent = bothScope() ? 'Both lights' : cfg ? prettyName(cfg.hostname) : 'Reef';
   renderSwitcher();
 }
 // One-tap switch between linked lights: at home it opens the other light's own page, remotely it re-targets the broker connection
@@ -492,7 +507,7 @@ function renderSwitcher() {
   }
   if (items.length < 2) { if (box.innerHTML) box.innerHTML = ''; return; }
   items.sort((x, y) => x[1].localeCompare(y[1]));  // fixed order, so the buttons don't swap places between lights
-  const both = view === 'both';
+  const both = homeV === 'both';
   items = [['', 'Both', both, true]].concat(items.map(([id, nm, cur, on]) => [id, nm, cur && !both, on]));
   const html = `<div class="seg" role="group" aria-label="Choose a light">${items.map(([id, name, cur, on]) => `<button aria-pressed="${cur}" class="${cur ? 'on' : ''}" data-act="${cur ? 'noop' : 'lightGo'}" data-arg="${esc(id)}">${id ? `<span class="dot ${on ? '' : 'warn'}"></span>` : ''}${esc(name)}</button>`).join('')}</div>`;
   if (box.innerHTML !== html) box.innerHTML = html;
@@ -1380,9 +1395,10 @@ const ACT = {
   noop: () => {},
   rForget: el => { const n = el.dataset.arg; if (!mq || !confirm('Forget ' + n + '?')) return; mq.publish(`reeflight/${rconn.i}/${n}/online`, '', { retain: true, qos: 1 }); delete mqLights[n]; toast('Forgot ' + n); render(); },
   lightGo: el => { const id = el.dataset.arg;
-    if (!id) { homeV = 'both'; return go('both'); }                                  // Both
-    if (REMOTE ? id === rconn.light : cfg && id === cfg.hostname) { homeV = 'home'; return go('home'); }  // this light on its own
-    if (REMOTE) { rconn.light = id; saveRconn(); sessionStorage.setItem('reefOne', '1'); location.reload(); } else location.href = 'http://' + id + '/#one'; },
+    if (!id) { homeV = 'both'; return go(view === 'home' || view === 'both' ? 'both' : view); }   // Both: keep the tab you're on
+    if (REMOTE ? id === rconn.light : cfg && id === cfg.hostname) { homeV = 'home'; return go(view === 'both' ? 'home' : view); }  // this light on its own, same tab
+    const tab = view === 'both' || view === 'manual' ? 'home' : view;
+    if (REMOTE) { rconn.light = id; saveRconn(); sessionStorage.setItem('reefOne', tab); location.reload(); } else location.href = 'http://' + id + '/#one-' + tab; },
   rSwitch: () => { rconn.light = null; saveRconn(); location.reload(); },
   rOut: () => { if (!confirm('Sign out of remote access on this phone?')) return; localStorage.removeItem('reefRemote'); location.reload(); },
   cloudSave: async () => { const c = { ...(cfg.cloud || {}) }; c.host = $('#clHost').value.trim().replace(/^\w+:\/\//, '').replace(/[:/].*$/, ''); c.user = $('#clUser').value.trim(); const pw = $('#clPass').value; if (pw) { c.pass = pw; cloudPassDraft = pw; }
@@ -1461,7 +1477,7 @@ async function poll() {
   renderStatus();
   // Views without inputs refresh fully; others only touch live numbers.
   if (view === 'both') { await pollOthers(); $('#main').innerHTML = banner() + VIEWS.both(); renderStatus(); }
-  else if (view === 'home' || view === 'accl') $('#main').innerHTML = banner() + VIEWS[view]();
+  else if (view === 'home' || view === 'accl') $('#main').innerHTML = banner() + scopeNote() + VIEWS[view]();
   else if (view === 'effects') { /* values update on next navigation */ }
 }
 // The overview needs every light's state: at home straight from each light, remotely through the broker.
@@ -1499,6 +1515,7 @@ async function pollPeers() {
   unitFromCfg();
   loadEdit(); await poll();
   if (!ONE) { await pollOthers(); if (lightList().length > 1) { homeV = 'both'; if (view === 'home') view = 'both'; } }
+  else if (ONE_TAB && ONE_TAB !== 'home' && (VIEWS[ONE_TAB] || ONE_TAB === 'settings')) view = ONE_TAB;
   render();
   setInterval(poll, REMOTE ? 3000 : 2000); if (!REMOTE) { setInterval(pollPeers, 5000); pollPeers(); }
 })();
