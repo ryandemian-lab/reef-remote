@@ -512,6 +512,7 @@ function renderSwitcher() {
   const html = `<div class="seg" role="group" aria-label="Choose a light">${items.map(([id, name, cur, on]) => `<button aria-pressed="${cur}" class="${cur ? 'on' : ''}" data-act="${cur ? 'noop' : 'lightGo'}" data-arg="${esc(id)}">${id ? `<span class="dot ${on ? '' : 'warn'}"></span>` : ''}${esc(name)}</button>`).join('')}</div>`;
   if (box.innerHTML !== html) box.innerHTML = html;
 }
+const ago = sec => sec < 90 ? 'just now' : sec < 5400 ? Math.round(sec / 60) + ' min ago' : sec < 129600 ? Math.round(sec / 3600) + ' h ago' : Math.round(sec / 86400) + ' days ago';
 const prettyName = h => String(h || 'reef').replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
 // ---------------------------------------------------------------- HOME
@@ -599,8 +600,10 @@ VIEWS.both = () => {
   const L = lightList();
   if (L.length < 2) { homeV = 'home'; return VIEWS.home(); }
   const cards = L.map(l => { const s = l.s, out = (s && s.out) || [], avg = out.length ? out.reduce((a, b) => a + b, 0) / out.length : 0;
-    const sync = l.me ? '' : l.sync && l.sync !== 'ok' ? (l.sync === 'waiting' ? 'waiting to sync' : 'sync: ' + l.sync) : (s ? 'in sync' : '');
-    return `<div class="lcard ${s ? '' : 'off'}"><div class="lh"><span class="dot ${s ? (l.sync && l.sync !== 'ok' && l.sync !== 'waiting' ? 'warn' : '') : 'bad'}"></span>${esc(l.name)}</div>
+    // Compare each light's settings fingerprint with this one's; a failed send still shows as a problem
+    const failed = l.sync && l.sync !== 'ok' && l.sync !== 'waiting';
+    const sync = l.me || !s ? '' : failed ? 'sync: ' + l.sync : s.sh && st.sh ? (s.sh === st.sh ? 'in sync' : 'settings differ') : l.sync === 'waiting' ? 'linked' : 'in sync';
+    return `<div class="lcard ${s ? '' : 'off'}"><div class="lh"><span class="dot ${s ? (failed ? 'warn' : '') : 'bad'}"></span>${esc(l.name)}</div>
       <div class="lm">${esc(lightMode(s))}</div><div class="lb num">${s ? Math.round(avg) : '–'}<small>%</small></div>${miniEq(out, 40)}
       <div class="kv"><span>${s && s.temp != null ? tS(s.temp, 1) : 'no sensor'}</span><span>${s && s.fan != null ? 'fan ' + (s.fan ? 'on' : 'off') : ''}</span></div>
       ${sync || (s && s.fw) ? `<div class="lm">${esc([sync, s && s.fw ? 'fw ' + s.fw : ''].filter(Boolean).join(' · '))}</div>` : ''}
@@ -1221,7 +1224,7 @@ VIEWS.settings = () => {
       <input type="file" id="fwFile" accept=".bin,application/octet-stream" style="display:none">${(cfg.peers || []).length ? `<div class="row" style="padding:0 0 10px"><span class="lbl"><b>Update linked lights too</b><small>One file updates ${esc(cfg.peers.join(', '))} as well, all at the same time. A light on firmware older than 2.7.9 gets it from this light once this one has restarted.</small></span>${sw(fwPeers, 'fwPeersTog', 'Also update linked lights')}</div>` : ''}
       <div class="btns"><button class="btn" data-act="fwPick">${ico('upload', 16)}Choose .bin and update</button></div><p class="hint num" id="fwProg"></p>${st && st.fwPush ? `<p class="hint"><b>Linked lights:</b> ${esc(st.fwPush)}</p>` : ''}${(cfg.peers || []).length ? `<p class="hint">Or <button class="lnk" data-act="fwPush">send this light's firmware (${esc(cfg.fw || '')}) to the linked lights now</button>. Lights already on it are skipped.</p>` : ''}</div>`)}
     <div class="btns"><button class="btn danger ghost" data-act="reset">Factory reset</button></div>
-    <p class="hint" style="text-align:center">Firmware ${esc(cfg.fw || '')}${cfg.lastReset ? ' · last restart: ' + esc(cfg.lastReset) : ''}</p>`;
+    <p class="hint" style="text-align:center">Firmware ${esc(cfg.fw || '')}${cfg.lastReset ? ' · last restart: ' + esc(cfg.lastReset) + (st && st.uptime != null ? ', ' + ago(st.uptime) : '') : ''}</p>`;
 };
 
 // ---------------------------------------------------------------- actions
