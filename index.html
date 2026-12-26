@@ -1221,7 +1221,7 @@ VIEWS.settings = () => {
     ${panel('Backup & restore', `<div class="pb"><p class="hint" style="margin:0 0 10px">Save your schedules, modes, effects and channel setup to a file. Load it on this light or on your second light. Wi-Fi, name and passwords aren't included.</p>
       <input type="file" id="bkFile" accept=".json,application/json" style="display:none"><div class="btns"><button class="btn" data-act="backup">${ico('upload', 16)}Save backup</button><button class="btn" data-act="restore">Restore…</button></div></div>`)}
     ${REMOTE ? '' : panel('Firmware update', `<div class="pb"><p class="hint" style="margin:0 0 10px">Pick a reef-controller .bin file from your phone. Settings and schedules are kept. Keep this page open until it restarts (about 1 minute).</p>
-      <input type="file" id="fwFile" accept=".bin,application/octet-stream" style="display:none">${(cfg.peers || []).length ? `<div class="row" style="padding:0 0 10px"><span class="lbl"><b>Update linked lights too</b><small>One file updates ${esc(cfg.peers.join(', '))} as well, all at the same time. A light on firmware older than 2.7.9 gets it from this light once this one has restarted.</small></span>${sw(fwPeers, 'fwPeersTog', 'Also update linked lights')}</div>` : ''}
+      <input type="file" id="fwFile" accept=".bin,application/octet-stream" style="display:none">${(cfg.peers || []).length ? `<div class="row" style="padding:0 0 10px"><span class="lbl"><b>Update linked lights too</b><small>One file updates ${esc(cfg.peers.join(', '))} as well: this light first, then the others once it's back and working. A light on firmware older than 2.7.9 gets it from this light once this one has restarted.</small></span>${sw(fwPeers, 'fwPeersTog', 'Also update linked lights')}</div>` : ''}
       <div class="btns"><button class="btn" data-act="fwPick">${ico('upload', 16)}Choose .bin and update</button></div><p class="hint num" id="fwProg"></p>${st && st.fwPush ? `<p class="hint"><b>Linked lights:</b> ${esc(st.fwPush)}</p>` : ''}${(cfg.peers || []).length ? `<p class="hint">Or <button class="lnk" data-act="fwPush">send this light's firmware (${esc(cfg.fw || '')}) to the linked lights now</button>. Lights already on it are skipped.</p>` : ''}</div>`)}
     <div class="btns"><button class="btn danger ghost" data-act="reset">Factory reset</button></div>
     <p class="hint" style="text-align:center">Firmware ${esc(cfg.fw || '')}${cfg.lastReset ? ' · last restart: ' + esc(cfg.lastReset) + (st && st.uptime != null ? ', ' + ago(st.uptime) : '') : ''}</p>`;
@@ -1376,18 +1376,30 @@ const ACT = {
       x.onload = () => { t.ok = x.status === 200; t.msg = t.ok ? 'Restarting…' : x.status === 401 ? 'needs its app password: update it on its own' : 'failed, kept its firmware'; show(); done(); };
       x.onerror = () => { t.msg = 'connection lost'; show(); done(); };
       x.open('POST', t.url); x.send(fd); });
-    Promise.all(T.map(send)).then(async () => {
-      const okT = T.filter(t => t.ok); if (!okT.length) return;
-      // Wait for each light to come back, and check it's running the new version
-      for (let k = 0; k < 40 && okT.some(t => !t.done); k++) {
+    // One light first. The others follow only once it's back on the new version and answering,
+    // so a bad update stops at one light.
+    const waitBack = async list => {
+      for (let k = 0; k < 40 && list.some(t => !t.done); k++) {
         await new Promise(z => setTimeout(z, 3000));
-        await Promise.all(okT.filter(t => !t.done).map(async t => { try { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 2500); const j = await (await fetch(t.state, { signal: ctl.signal })).json(); clearTimeout(tm);
-          if (j.fw && (!newVer || j.fw === newVer)) { t.done = true; t.msg = '✓ on ' + j.fw; } else if (j.fw) t.msg = 'back, but on ' + j.fw; } catch (e) {} }));
+        await Promise.all(list.filter(t => !t.done).map(async t => { try { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 2500); const j = await (await fetch(t.state, { signal: ctl.signal })).json(); clearTimeout(tm);
+          if (j.fw && (!newVer || j.fw === newVer)) { t.good = (t.good || 0) + 1; t.msg = 'back on ' + j.fw + ', checking…'; if (t.good >= 4) { t.done = true; t.msg = '✓ on ' + j.fw; } } else if (j.fw) t.msg = 'back, but on ' + j.fw; } catch (e) { t.good = 0; } }));
         show();
       }
-      okT.filter(t => !t.done).forEach(t => { t.msg = 'not back yet: check it in a minute'; }); show();
-      setTimeout(() => location.reload(), 4000);
-    }); }; f.click(); },
+      list.filter(t => !t.done).forEach(t => { t.msg = 'not back yet: check it in a minute'; }); show();
+    };
+    const [first, ...rest] = T;
+    rest.forEach(t => t.msg = 'after ' + first.name + ' is back');
+    show();
+    (async () => {
+      await send(first);
+      if (first.ok) await waitBack([first]);
+      if (rest.length) {
+        if (!first.done) { rest.forEach(t => t.msg = 'not updated: ' + first.name + " didn't come back properly"); show(); return; }
+        await Promise.all(rest.map(send));
+        const okR = rest.filter(t => t.ok); if (okR.length) await waitBack(okR);
+      }
+      if (first.done) setTimeout(() => location.reload(), 4000);
+    })(); }; f.click(); },
   fwPeersTog: () => { fwPeers = !fwPeers; localStorage.setItem('fwPeers', fwPeers ? '1' : '0'); render(); },
   theme: el => { localStorage.setItem('theme', el.dataset.arg); applyTheme(); render(); },
   awayTog: async () => { const a = cfg.away = cfg.away || { on: false, until: 0, level: 70 }; if (st && st.away) a.on = false; else { a.on = true; a.until = (st ? st.day : 0) + 6; a.level = a.level || 70; }
