@@ -22,7 +22,7 @@ button,input,select{font:inherit;color:inherit}
 header.top{position:sticky;top:0;z-index:5;background:rgba(9,12,16,.92);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
 .bar{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px;min-height:44px}
 .bar h1{font-size:17px;font-weight:600;margin:0;letter-spacing:-.01em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lsw:empty{display:none}#lsw{margin-top:8px}#lsw .seg button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lsw .seg button .dot{display:inline-block;margin-right:6px;vertical-align:middle}
+#lsw:empty{display:none}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.lcard{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}.lcard.off{opacity:.6}.lcard .lh{display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcard .lm{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcard .lb{font-size:40px;font-weight:300;line-height:1}.lcard .lb small{font-size:16px;color:var(--mu)}.lcard .meq{width:100%}.lcard .kv{font-size:12px;margin:0}.lcard .btn{min-height:36px;font-size:13px;margin-top:2px}.fwl{margin:6px 0 0;padding:0;list-style:none;font-size:13px}.fwl li{display:flex;justify-content:space-between;gap:8px;padding:3px 0}#lsw{margin-top:8px}#lsw .seg button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lsw .seg button .dot{display:inline-block;margin-right:6px;vertical-align:middle}
 .status{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mu);white-space:nowrap}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
 .dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
@@ -436,6 +436,10 @@ const schedVals = (prog, m) => cfg.channels.map((_, i) => progAt(prog, i, m - sh
 
 // ---------------------------------------------------------------- app state
 let cfg = null, st = null, view = 'home', peerStates = {}, dirty = false, previewing = false;
+// 'both' = the side-by-side overview of every linked light; 'home' = this light on its own.
+let homeV = 'home', otherStates = {};
+const ONE = /#one\b/.test(location.hash) || sessionStorage.getItem('reefOne') === '1';
+sessionStorage.removeItem('reefOne'); if (/#one\b/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
 let edit = { prog: 0, sel: 0, ch: 0, simple: false };   // schedule editor
 let man = { mode: 'kelvin', K: 14000, I: 70, v: [], hold: 60 };
 let accEdit = { start: 50, end: 100, days: 30 };
@@ -445,10 +449,11 @@ const DAYS = [['Mon', 1], ['Tue', 2], ['Wed', 3], ['Thu', 4], ['Fri', 5], ['Sat'
 function go(v) {
   if (dirty && view === 'schedule' && v !== 'schedule' && !confirm('Discard unsaved schedule changes?')) return;
   if (view === 'schedule' && v !== 'schedule') { dirty = false; loadEdit(); }
+  if (v === 'home') v = homeV;
   edit.big = false; view = v; render(); window.scrollTo(0, 0);
 }
 function render() {
-  $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="${view === k || (k === 'home' && view === 'manual') ? 'on' : ''}" data-act="go" data-arg="${k}" ${view === k ? 'aria-current="page"' : ''}>${ico(k === 'accl' ? 'accl' : k, 22)}<span>${l}</span></button>`).join('');
+  $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="${view === k || (k === 'home' && (view === 'manual' || view === 'both')) ? 'on' : ''}" data-act="go" data-arg="${k}" ${view === k ? 'aria-current="page"' : ''}>${ico(k === 'accl' ? 'accl' : k, 22)}<span>${l}</span></button>`).join('');
   $('#main').innerHTML = banner() + (VIEWS[view] || VIEWS.home)();
   after();
 }
@@ -473,7 +478,7 @@ function renderStatus() {
   const [cls, text] = modeLine();
   const bad = st && st.peers && st.peers.some(p => p.status !== 'ok' && p.status !== 'waiting');
   $('#status').innerHTML = `<span class="dot ${cls || (bad ? 'warn' : '')}"></span><span>${esc(text)}</span>`;
-  $('#title').textContent = cfg ? prettyName(cfg.hostname) : 'Reef';
+  $('#title').textContent = view === 'both' ? 'Both lights' : cfg ? prettyName(cfg.hostname) : 'Reef';
   renderSwitcher();
 }
 // One-tap switch between linked lights: at home it opens the other light's own page, remotely it re-targets the broker connection
@@ -487,7 +492,9 @@ function renderSwitcher() {
   }
   if (items.length < 2) { if (box.innerHTML) box.innerHTML = ''; return; }
   items.sort((x, y) => x[1].localeCompare(y[1]));  // fixed order, so the buttons don't swap places between lights
-  const html = `<div class="seg" role="group" aria-label="Choose a light">${items.map(([id, name, cur, on]) => `<button aria-pressed="${cur}" class="${cur ? 'on' : ''}" data-act="${cur ? 'noop' : 'lightGo'}" data-arg="${esc(id)}"><span class="dot ${on ? '' : 'warn'}"></span>${esc(name)}</button>`).join('')}</div>`;
+  const both = view === 'both';
+  items = [['', 'Both', both, true]].concat(items.map(([id, nm, cur, on]) => [id, nm, cur && !both, on]));
+  const html = `<div class="seg" role="group" aria-label="Choose a light">${items.map(([id, name, cur, on]) => `<button aria-pressed="${cur}" class="${cur ? 'on' : ''}" data-act="${cur ? 'noop' : 'lightGo'}" data-arg="${esc(id)}">${id ? `<span class="dot ${on ? '' : 'warn'}"></span>` : ''}${esc(name)}</button>`).join('')}</div>`;
   if (box.innerHTML !== html) box.innerHTML = html;
 }
 const prettyName = h => String(h || 'reef').replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
@@ -553,6 +560,41 @@ VIEWS.home = () => {
       return `<a class="row" href="http://${esc(p.host)}/" style="color:inherit;text-decoration:none"><span class="dot ${ok ? '' : p.status === 'waiting' ? 'warn' : 'bad'}"></span><span class="lbl"><b>${esc(ps && ps.hostname ? prettyName(ps.hostname) : p.host)}</b><small>${ok ? 'In sync' : esc(p.status)}${ps && ps.temp != null ? ' · ' + tS(ps.temp, 1) : ''} · tap to open</small></span>${ps && ps.out ? miniEq(ps.out, 26) : ''}<span class="num" style="color:var(--mu);min-width:40px;text-align:right">${ps && ps.out ? Math.round(ps.out.reduce((a, b) => a + b, 0) / ps.out.length) + '%' : ''}</span></a>`; })).join('');
   return running + ring + stats + quick + panel('Spectrum', `<div class="pb">${eq}</div>`, `<span class="aside">${esc(prog ? prog.name : '')}</span>`)
     + (chips.length ? `<div class="chips" style="margin-bottom:12px">${chips.join('')}</div>` : '') + tempCard() + usageCard() + demos + panel('Lights', lights + ((st.peers || []).length ? '' : `<div class="pb" style="border-top:1px solid var(--line)"><p class="hint" style="margin:0">Add your second light in Settings › Linked lights and they'll share one schedule.</p></div>`));
+};
+// Every linked light side by side. Linked lights share one schedule, so the actions here reach them all.
+function lightList() {
+  if (!cfg || !st) return [];
+  const me = { id: REMOTE ? rconn.light : cfg.hostname, name: prettyName(cfg.hostname), s: st, ok: true, me: true };
+  let others = [];
+  if (REMOTE) others = Object.entries(mqLights).filter(([n, v]) => v && v.on && n !== rconn.light).map(([n, v]) => { const s = otherStates[n]; return { id: n, name: prettyName((s && s.hostname) || v.name || n), s: s && !s.err ? s : null, ok: !!(s && !s.err) }; });
+  else others = (st.peers || []).map(p => { const s = peerStates[p.host]; return { id: p.host, name: s && s.hostname ? prettyName(s.hostname) : p.host, s: s && !s.err ? s : null, ok: !!(s && !s.err), sync: p.status }; });
+  return [me].concat(others).sort((a, b) => a.name.localeCompare(b.name));
+}
+function lightMode(s) {
+  if (!s) return 'Not reachable';
+  if (!s.timeValid) return 'No clock';
+  if (s.override) return 'Manual' + (s.overrideLeft >= 0 ? ` · ${Math.ceil(s.overrideLeft / 60)} min` : '');
+  if (s.fx && s.fx.storm) return 'Storm';
+  if (s.fx && s.fx.feedLeft) return `Feeding · ${Math.ceil(s.fx.feedLeft / 60)} min`;
+  if (s.away) return 'Away mode';
+  const p = cfg.programs[s.program]; return p ? p.name : 'Schedule';
+}
+VIEWS.both = () => {
+  if (!st || !cfg) return '<p class="empty">Loading…</p>';
+  const L = lightList();
+  if (L.length < 2) { homeV = 'home'; return VIEWS.home(); }
+  const cards = L.map(l => { const s = l.s, out = (s && s.out) || [], avg = out.length ? out.reduce((a, b) => a + b, 0) / out.length : 0;
+    const sync = l.me ? '' : l.sync && l.sync !== 'ok' ? (l.sync === 'waiting' ? 'waiting to sync' : 'sync: ' + l.sync) : (s ? 'in sync' : '');
+    return `<div class="lcard ${s ? '' : 'off'}"><div class="lh"><span class="dot ${s ? (l.sync && l.sync !== 'ok' && l.sync !== 'waiting' ? 'warn' : '') : 'bad'}"></span>${esc(l.name)}</div>
+      <div class="lm">${esc(lightMode(s))}</div><div class="lb num">${s ? Math.round(avg) : '–'}<small>%</small></div>${miniEq(out, 40)}
+      <div class="kv"><span>${s && s.temp != null ? tS(s.temp, 1) : 'no sensor'}</span><span>${s && s.fan != null ? 'fan ' + (s.fan ? 'on' : 'off') : ''}</span></div>
+      ${sync || (s && s.fw) ? `<div class="lm">${esc([sync, s && s.fw ? 'fw ' + s.fw : ''].filter(Boolean).join(' · '))}</div>` : ''}
+      <button class="btn" data-act="lightGo" data-arg="${esc(l.id)}">Adjust this light</button></div>`; }).join('');
+  const fd = st.fx.feedLeft > 0;
+  const qb = (act, icon, col, label, on, arg = '') => `<button class="${on ? 'on' : ''}" data-act="${act}" ${arg ? `data-arg="${arg}"` : ''}><i>${ico(icon, 24, col)}</i><span>${label}</span></button>`;
+  const quick = `<div class="qa">${qb('peak', 'sun', '#ffc46b', 'Peak')}${qb('moonNow', 'moon', '#a9c1ff', 'Moonlight')}${qb('feed', 'feed', '#6ee7c8', fd ? Math.ceil(st.fx.feedLeft / 60) + ' min' : 'Feed', fd)}${qb('viewing', 'eye', '#b18cff', 'Viewing')}
+    ${qb('maint', 'tool', '#9aa7b8', 'Maintain')}${qb('allOff', 'off', '#ff8a80', 'All off')}${qb('manual', 'dial', '#5ac8fa', 'Manual')}${qb(st.override ? 'resume' : 'go', 'schedule', '#5ac8fa', st.override ? 'Resume' : 'Schedule', !!st.override, st.override ? '' : 'schedule')}</div>`;
+  return `<div class="duo">${cards}</div>` + panel('All lights', `<div class="pb">${quick}<p class="hint" style="margin:0">Linked lights follow each other, so these reach every light. Use <b>Adjust this light</b> to change one on its own.</p></div>`);
 };
 let hist = null, histAt = 0;
 async function loadHist() { try { hist = await api('/api/history'); histAt = Date.now(); } catch (e) {} }
@@ -1161,7 +1203,7 @@ VIEWS.settings = () => {
     ${panel('Backup & restore', `<div class="pb"><p class="hint" style="margin:0 0 10px">Save your schedules, modes, effects and channel setup to a file. Load it on this light or on your second light. Wi-Fi, name and passwords aren't included.</p>
       <input type="file" id="bkFile" accept=".json,application/json" style="display:none"><div class="btns"><button class="btn" data-act="backup">${ico('upload', 16)}Save backup</button><button class="btn" data-act="restore">Restore…</button></div></div>`)}
     ${REMOTE ? '' : panel('Firmware update', `<div class="pb"><p class="hint" style="margin:0 0 10px">Pick a reef-controller .bin file from your phone. Settings and schedules are kept. Keep this page open until it restarts (about 1 minute).</p>
-      <input type="file" id="fwFile" accept=".bin,application/octet-stream" style="display:none">${(cfg.peers || []).length ? `<div class="row" style="padding:0 0 10px"><span class="lbl"><b>Also update linked lights</b><small>After this light restarts on the new firmware, it sends it on to ${esc(cfg.peers.join(', '))}, one at a time. Takes a few minutes.</small></span>${sw(fwPeers, 'fwPeersTog', 'Also update linked lights')}</div>` : ''}
+      <input type="file" id="fwFile" accept=".bin,application/octet-stream" style="display:none">${(cfg.peers || []).length ? `<div class="row" style="padding:0 0 10px"><span class="lbl"><b>Update linked lights too</b><small>One file updates ${esc(cfg.peers.join(', '))} as well, all at the same time. A light on firmware older than 2.7.9 gets it from this light once this one has restarted.</small></span>${sw(fwPeers, 'fwPeersTog', 'Also update linked lights')}</div>` : ''}
       <div class="btns"><button class="btn" data-act="fwPick">${ico('upload', 16)}Choose .bin and update</button></div><p class="hint num" id="fwProg"></p>${st && st.fwPush ? `<p class="hint"><b>Linked lights:</b> ${esc(st.fwPush)}</p>` : ''}${(cfg.peers || []).length ? `<p class="hint">Or <button class="lnk" data-act="fwPush">send this light's firmware (${esc(cfg.fw || '')}) to the linked lights now</button>. Lights already on it are skipped.</p>` : ''}</div>`)}
     <div class="btns"><button class="btn danger ghost" data-act="reset">Factory reset</button></div>
     <p class="hint" style="text-align:center">Firmware ${esc(cfg.fw || '')}${cfg.lastReset ? ' · last restart: ' + esc(cfg.lastReset) : ''}</p>`;
@@ -1301,15 +1343,33 @@ const ACT = {
   },
   fwPick: () => { const f = $('#fwFile'); f.value = ''; f.onchange = () => { const file = f.files[0]; if (!file) return;
     if (!/\.bin$/i.test(file.name) || file.size < 100000) return toast('That is not a firmware .bin');
-    if (!confirm(`Update to ${file.name}? The light restarts when it's done.`)) return;
-    const fd = new FormData(); fd.append('update', file, file.name); const x = new XMLHttpRequest(), pr = $('#fwProg');
-    x.upload.onprogress = e => { if (e.lengthComputable) pr.textContent = 'Uploading ' + Math.round(e.loaded / e.total * 100) + '%'; };
-    x.onload = () => { if (x.status === 200) { pr.textContent = fwPeers && (cfg.peers || []).length ? 'Done. Restarting… Then it updates your linked lights: progress shows here.' : 'Done. Restarting…'; setTimeout(() => location.reload(), 15000); } else pr.textContent = 'Update failed. The light keeps its current firmware.'; };
-    x.onerror = () => { pr.textContent = 'Connection lost. If the light does not come back in a minute, power it off and on.'; };
-    x.open('POST', '/api/update' + (fwPeers && (cfg.peers || []).length ? '?peers=1' : '')); x.send(fd); }; f.click(); },
-  fwPush: async () => { if (!confirm('Send firmware ' + cfg.fw + ' to ' + cfg.peers.join(', ') + '? Each one restarts when it gets it.')) return;
-    try { await api('/api/fwpush', {}); toast('Sending… progress shows below'); } catch (e) { toast('Not started: ' + e.message); }
-    const t = setInterval(async () => { if (view !== 'settings') return clearInterval(t); await poll(); render(); if (st && st.fwPush && /updated|not updated|already|not found|no Wi-Fi/.test(st.fwPush) && !/Sending|starting/.test(st.fwPush)) clearInterval(t); }, 3000); },
+    const peers = fwPeers ? (cfg.peers || []) : [], direct = peers.filter(h => peerStates[h] && peerStates[h].upd >= 2), later = peers.filter(h => !direct.includes(h));
+    const pname = h => peerStates[h] && peerStates[h].hostname ? prettyName(peerStates[h].hostname) : h;
+    if (!confirm(`Update ${[prettyName(cfg.hostname)].concat(peers.map(pname)).join(' and ')} to ${file.name}? Each light restarts when it's done.`)) return;
+    const newVer = (file.name.match(/(\d+\.\d+\.\d+)/) || [])[1];
+    // This light, plus every linked light that can take an upload straight from the phone, all at once
+    const T = [{ name: prettyName(cfg.hostname), url: '/api/update' + (later.length ? '?peers=1' : ''), state: '/api/state' }]
+      .concat(direct.map(h => ({ name: pname(h), url: `http://${h}/api/update`, state: `http://${h}/api/state` })));
+    T.forEach(t => t.msg = 'Waiting…');
+    const pr = $('#fwProg'), show = () => { pr.innerHTML = `<ul class="fwl">${T.map(t => `<li><span>${esc(t.name)}</span><b>${esc(t.msg)}</b></li>`).join('')}${later.map(h => `<li><span>${esc(pname(h))}</span><b>from ${esc(prettyName(cfg.hostname))} after it restarts</b></li>`).join('')}</ul>`; };
+    show();
+    const send = t => new Promise(done => { const fd = new FormData(); fd.append('update', file, file.name); const x = new XMLHttpRequest();
+      x.upload.onprogress = e => { if (e.lengthComputable) { t.msg = 'Uploading ' + Math.round(e.loaded / e.total * 100) + '%'; show(); } };
+      x.onload = () => { t.ok = x.status === 200; t.msg = t.ok ? 'Restarting…' : x.status === 401 ? 'needs its app password: update it on its own' : 'failed, kept its firmware'; show(); done(); };
+      x.onerror = () => { t.msg = 'connection lost'; show(); done(); };
+      x.open('POST', t.url); x.send(fd); });
+    Promise.all(T.map(send)).then(async () => {
+      const okT = T.filter(t => t.ok); if (!okT.length) return;
+      // Wait for each light to come back, and check it's running the new version
+      for (let k = 0; k < 40 && okT.some(t => !t.done); k++) {
+        await new Promise(z => setTimeout(z, 3000));
+        await Promise.all(okT.filter(t => !t.done).map(async t => { try { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 2500); const j = await (await fetch(t.state, { signal: ctl.signal })).json(); clearTimeout(tm);
+          if (j.fw && (!newVer || j.fw === newVer)) { t.done = true; t.msg = '✓ on ' + j.fw; } else if (j.fw) t.msg = 'back, but on ' + j.fw; } catch (e) {} }));
+        show();
+      }
+      okT.filter(t => !t.done).forEach(t => { t.msg = 'not back yet: check it in a minute'; }); show();
+      setTimeout(() => location.reload(), 4000);
+    }); }; f.click(); },
   fwPeersTog: () => { fwPeers = !fwPeers; localStorage.setItem('fwPeers', fwPeers ? '1' : '0'); render(); },
   theme: el => { localStorage.setItem('theme', el.dataset.arg); applyTheme(); render(); },
   awayTog: async () => { const a = cfg.away = cfg.away || { on: false, until: 0, level: 70 }; if (st && st.away) a.on = false; else { a.on = true; a.until = (st ? st.day : 0) + 6; a.level = a.level || 70; }
@@ -1319,7 +1379,10 @@ const ACT = {
   rPick: el => { rconn.light = el.dataset.arg; saveRconn(); location.reload(); },
   noop: () => {},
   rForget: el => { const n = el.dataset.arg; if (!mq || !confirm('Forget ' + n + '?')) return; mq.publish(`reeflight/${rconn.i}/${n}/online`, '', { retain: true, qos: 1 }); delete mqLights[n]; toast('Forgot ' + n); render(); },
-  lightGo: el => { const id = el.dataset.arg; if (REMOTE) { rconn.light = id; saveRconn(); location.reload(); } else location.href = 'http://' + id + '/'; },
+  lightGo: el => { const id = el.dataset.arg;
+    if (!id) { homeV = 'both'; return go('both'); }                                  // Both
+    if (REMOTE ? id === rconn.light : cfg && id === cfg.hostname) { homeV = 'home'; return go('home'); }  // this light on its own
+    if (REMOTE) { rconn.light = id; saveRconn(); sessionStorage.setItem('reefOne', '1'); location.reload(); } else location.href = 'http://' + id + '/#one'; },
   rSwitch: () => { rconn.light = null; saveRconn(); location.reload(); },
   rOut: () => { if (!confirm('Sign out of remote access on this phone?')) return; localStorage.removeItem('reefRemote'); location.reload(); },
   cloudSave: async () => { const c = { ...(cfg.cloud || {}) }; c.host = $('#clHost').value.trim().replace(/^\w+:\/\//, '').replace(/[:/].*$/, ''); c.user = $('#clUser').value.trim(); const pw = $('#clPass').value; if (pw) { c.pass = pw; cloudPassDraft = pw; }
@@ -1397,8 +1460,24 @@ async function poll() {
   if (previewing) return;
   renderStatus();
   // Views without inputs refresh fully; others only touch live numbers.
-  if (view === 'home' || view === 'accl') $('#main').innerHTML = banner() + VIEWS[view]();
+  if (view === 'both') { await pollOthers(); $('#main').innerHTML = banner() + VIEWS.both(); renderStatus(); }
+  else if (view === 'home' || view === 'accl') $('#main').innerHTML = banner() + VIEWS[view]();
   else if (view === 'effects') { /* values update on next navigation */ }
+}
+// The overview needs every light's state: at home straight from each light, remotely through the broker.
+function mqGet(name, path) {
+  const base = `reeflight/${rconn.i}/${name}/`, id = Math.random().toString(36).slice(2, 12), req = { id, m: 'GET', p: path };
+  if (rconn.ap) req.a = 'Basic ' + btoa('reef:' + rconn.ap);
+  mq.subscribe(base + 'res');
+  return new Promise((ok, no) => { const t = setTimeout(() => { delete mqWait[id]; no(new Error('no answer')); }, 8000); mqWait[id] = x => { clearTimeout(t); try { ok(JSON.parse(x.b)); } catch (e) { no(e); } }; mq.publish(base + 'req', JSON.stringify(req)); });
+}
+let othersBusy = false;
+async function pollOthers() {
+  if (othersBusy) return; othersBusy = true;
+  try {
+    if (!REMOTE) await pollPeers();
+    else if (mq) await Promise.all(Object.entries(mqLights).filter(([n, v]) => v && v.on && n !== rconn.light).map(async ([n]) => { try { otherStates[n] = await mqGet(n, '/api/state'); } catch (e) { otherStates[n] = { err: true }; } }));
+  } finally { othersBusy = false; }
 }
 async function pollPeers() {
   if (!st || !st.peers || !st.peers.length) return;
@@ -1418,7 +1497,9 @@ async function pollPeers() {
   }
   try { cfg = await api('/api/config'); } catch (e) { $('#main').innerHTML = `<p class="empty">Could not reach the controller: ${esc(e.message)}</p>`; return; }
   unitFromCfg();
-  loadEdit(); await poll(); render();
+  loadEdit(); await poll();
+  if (!ONE) { await pollOthers(); if (lightList().length > 1) { homeV = 'both'; if (view === 'home') view = 'both'; } }
+  render();
   setInterval(poll, REMOTE ? 3000 : 2000); if (!REMOTE) { setInterval(pollPeers, 5000); pollPeers(); }
 })();
 let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (edit.big && view === 'schedule') render(); }, 150); });
