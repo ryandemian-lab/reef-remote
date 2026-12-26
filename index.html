@@ -376,6 +376,7 @@ const ICON = {
 const ico = (n, s = 20, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 const sw = (on, act, label, arg = '') => `<button class="switch" role="switch" aria-checked="${!!on}" aria-label="${esc(label)}" data-act="${act}" data-arg="${esc(arg)}"></button>`;
 let TU = localStorage.getItem('tempUnit') || 'C';
+let fwPeers = localStorage.getItem('fwPeers') !== '0';
 function unitFromCfg() {
   if (!cfg) return;
   if (cfg.unit === 'C' || cfg.unit === 'F') { TU = cfg.unit; localStorage.setItem('tempUnit', TU); }
@@ -1160,7 +1161,8 @@ VIEWS.settings = () => {
     ${panel('Backup & restore', `<div class="pb"><p class="hint" style="margin:0 0 10px">Save your schedules, modes, effects and channel setup to a file. Load it on this light or on your second light. Wi-Fi, name and passwords aren't included.</p>
       <input type="file" id="bkFile" accept=".json,application/json" style="display:none"><div class="btns"><button class="btn" data-act="backup">${ico('upload', 16)}Save backup</button><button class="btn" data-act="restore">Restore…</button></div></div>`)}
     ${REMOTE ? '' : panel('Firmware update', `<div class="pb"><p class="hint" style="margin:0 0 10px">Pick a reef-controller .bin file from your phone. Settings and schedules are kept. Keep this page open until it restarts (about 1 minute).</p>
-      <input type="file" id="fwFile" accept=".bin,application/octet-stream" style="display:none"><div class="btns"><button class="btn" data-act="fwPick">${ico('upload', 16)}Choose .bin and update</button></div><p class="hint num" id="fwProg"></p></div>`)}
+      <input type="file" id="fwFile" accept=".bin,application/octet-stream" style="display:none">${(cfg.peers || []).length ? `<div class="row" style="padding:0 0 10px"><span class="lbl"><b>Also update linked lights</b><small>After this light restarts on the new firmware, it sends it on to ${esc(cfg.peers.join(', '))}, one at a time. Takes a few minutes.</small></span>${sw(fwPeers, 'fwPeersTog', 'Also update linked lights')}</div>` : ''}
+      <div class="btns"><button class="btn" data-act="fwPick">${ico('upload', 16)}Choose .bin and update</button></div><p class="hint num" id="fwProg"></p>${st && st.fwPush ? `<p class="hint"><b>Linked lights:</b> ${esc(st.fwPush)}</p>` : ''}${(cfg.peers || []).length ? `<p class="hint">Or <button class="lnk" data-act="fwPush">send this light's firmware (${esc(cfg.fw || '')}) to the linked lights now</button>. Lights already on it are skipped.</p>` : ''}</div>`)}
     <div class="btns"><button class="btn danger ghost" data-act="reset">Factory reset</button></div>
     <p class="hint" style="text-align:center">Firmware ${esc(cfg.fw || '')}${cfg.lastReset ? ' · last restart: ' + esc(cfg.lastReset) : ''}</p>`;
 };
@@ -1302,9 +1304,13 @@ const ACT = {
     if (!confirm(`Update to ${file.name}? The light restarts when it's done.`)) return;
     const fd = new FormData(); fd.append('update', file, file.name); const x = new XMLHttpRequest(), pr = $('#fwProg');
     x.upload.onprogress = e => { if (e.lengthComputable) pr.textContent = 'Uploading ' + Math.round(e.loaded / e.total * 100) + '%'; };
-    x.onload = () => { if (x.status === 200) { pr.textContent = 'Done. Restarting…'; setTimeout(() => location.reload(), 15000); } else pr.textContent = 'Update failed. The light keeps its current firmware.'; };
+    x.onload = () => { if (x.status === 200) { pr.textContent = fwPeers && (cfg.peers || []).length ? 'Done. Restarting… Then it updates your linked lights: progress shows here.' : 'Done. Restarting…'; setTimeout(() => location.reload(), 15000); } else pr.textContent = 'Update failed. The light keeps its current firmware.'; };
     x.onerror = () => { pr.textContent = 'Connection lost. If the light does not come back in a minute, power it off and on.'; };
-    x.open('POST', '/api/update'); x.send(fd); }; f.click(); },
+    x.open('POST', '/api/update' + (fwPeers && (cfg.peers || []).length ? '?peers=1' : '')); x.send(fd); }; f.click(); },
+  fwPush: async () => { if (!confirm('Send firmware ' + cfg.fw + ' to ' + cfg.peers.join(', ') + '? Each one restarts when it gets it.')) return;
+    try { await api('/api/fwpush', {}); toast('Sending… progress shows below'); } catch (e) { toast('Not started: ' + e.message); }
+    const t = setInterval(async () => { if (view !== 'settings') return clearInterval(t); await poll(); render(); if (st && st.fwPush && /updated|not updated|already|not found|no Wi-Fi/.test(st.fwPush) && !/Sending|starting/.test(st.fwPush)) clearInterval(t); }, 3000); },
+  fwPeersTog: () => { fwPeers = !fwPeers; localStorage.setItem('fwPeers', fwPeers ? '1' : '0'); render(); },
   theme: el => { localStorage.setItem('theme', el.dataset.arg); applyTheme(); render(); },
   awayTog: async () => { const a = cfg.away = cfg.away || { on: false, until: 0, level: 70 }; if (st && st.away) a.on = false; else { a.on = true; a.until = (st ? st.day : 0) + 6; a.level = a.level || 70; }
     await api('/api/config', { away: a }); toast(a.on ? 'Away mode on for a week' : 'Away mode off'); await reloadCfg(); },
