@@ -476,7 +476,7 @@ function render() {
 function banner() {
   if (!st) return '';
   if (st.apMode) return `<div class="banner">Setup mode. Add your home Wi-Fi in Settings so the light can get the time.</div>`;
-  if (!st.timeValid) return `<div class="banner">Waiting for internet time. The schedule starts once the clock is set; manual control works now.</div>`;
+  if (!st.timeValid) return `<div class="banner">This light hasn't got the time yet, so its schedule is paused. Setting it from this phone's clock…</div>`;
   if (st.thermal < 1) return `<div class="banner">Running hot (${tS(st.temp)}). Brightness is reduced to protect the LEDs.</div>`;
   return '';
 }
@@ -1646,9 +1646,21 @@ function after() { renderStatus(); if (view === 'temp') thShow(); if (view === '
 // ---------------------------------------------------------------- data
 async function reloadCfg() { cfg = await api('/api/config'); unitFromCfg(); if (!dirty) loadEdit(); await poll(); render(); }
 let failCount = 0;
+// A light without a clock can't run its schedule. If the phone's clock looks right, hand it over
+// (the light only takes it while it has no time of its own, and its time servers replace it later).
+const timeGiven = {};
+function giveTime() {
+  const now = Date.now(); if (new Date(now).getFullYear() < 2025) return;
+  const body = JSON.stringify({ t: Math.round(now / 1000) });
+  if (st && st.timeValid === false && !(now - (timeGiven.me || 0) < 30000)) { timeGiven.me = now; api('/api/time', { t: Math.round(now / 1000) }).catch(() => {}); }
+  if (!REMOTE) (st && st.peers || []).forEach(p => { const s2 = peerStates[p.host];
+    if (s2 && s2.timeValid === false && !(now - (timeGiven[p.host] || 0) < 30000)) { timeGiven[p.host] = now;
+      fetch(`http://${p.host}/api/time`, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body }).catch(() => {}); } });
+}
 async function poll() {
   try { st = await api('/api/state'); failCount = 0; }
   catch (e) { if (++failCount > 2) $('#status').innerHTML = '<span class="dot bad"></span><span>Not reachable</span>'; return; }
+  giveTime();
   if (previewing) return;
   renderStatus();
   // Views without inputs refresh fully; others only touch live numbers.
