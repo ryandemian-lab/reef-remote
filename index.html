@@ -23,7 +23,7 @@ button,input,select{font:inherit;color:inherit}
 header.top{position:sticky;top:0;z-index:5;background:rgba(9,12,16,.92);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
 .bar{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px;min-height:44px}
 .bar h1{font-size:17px;font-weight:600;margin:0;letter-spacing:-.01em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lsw:empty{display:none}.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mu);margin:2px 0 6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.geq{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;align-items:end}.geq>div{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.geq .bars{display:flex;gap:3px;align-items:end;height:90px;width:100%;justify-content:center}.geq .bars i{flex:1;max-width:14px;border-radius:4px 4px 2px 2px;min-height:3px}.geq .nm{font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.geq .val{font-size:11px;color:#c6d0dc}.rng{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.tstat{display:grid;grid-template-columns:1.2fr .9fr 1.2fr .7fr;gap:2px 10px;font-size:13px;align-items:start}.tstat b{font-weight:600;display:block;font-size:15px}.tstat small{display:block;color:var(--mu);font-size:11.5px}.tstat .h{color:var(--mu);font-size:11.5px}.tstat .nm{grid-column:1/-1;margin-top:10px;font-weight:600}.thread{font-size:13px;min-height:20px;color:#c6d0dc;margin:6px 0 0;line-height:1.5}.ph .lnk{font-size:13px}.scope{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:12px}.scope.one{border-color:rgba(255,207,122,.35)}.scope span{flex:1}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.lcard{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}.lcard.off{opacity:.6}.lcard .lh{display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcard .lm{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcard .lb{font-size:40px;font-weight:300;line-height:1}.lcard .lb small{font-size:16px;color:var(--mu)}.lcard .meq{width:100%}.lcard .kv{font-size:12px;margin:0}.lcard .btn{min-height:36px;font-size:13px;margin-top:2px}.fwl{margin:6px 0 0;padding:0;list-style:none;font-size:13px}.fwl li{display:flex;justify-content:space-between;gap:8px;padding:3px 0}#lsw{margin-top:8px}#lsw .seg button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lsw .seg button .dot{display:inline-block;margin-right:6px;vertical-align:middle}
+#lsw:empty{display:none}.runbar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 12px;border:1px solid var(--line);border-radius:18px;background:var(--s1);padding:12px 14px;margin:0 0 12px}.runbar .lbl{flex:1;min-width:0}.runbar small{display:block;color:var(--mu);font-size:12.5px;margin-bottom:1px}.runbar b{font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.runbar .now{grid-column:2/-1;color:#c6d0dc;font-size:13px}.runbar select{max-width:150px;min-height:38px;font-size:14px}.numin{width:64px;text-align:right;background:transparent;border:1px solid transparent;border-radius:8px;padding:2px 4px;color:var(--tx);font-weight:700;-moz-appearance:textfield}.numin:focus{border-color:var(--ac);background:var(--s2,rgba(255,255,255,.06));outline:none}.numin::-webkit-inner-spin-button,.numin::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.pct{display:inline-flex;align-items:center;gap:1px;font-weight:700}.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mu);margin:2px 0 6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.geq{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;align-items:end}.geq>div{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.geq .bars{display:flex;gap:3px;align-items:end;height:90px;width:100%;justify-content:center}.geq .bars i{flex:1;max-width:14px;border-radius:4px 4px 2px 2px;min-height:3px}.geq .nm{font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.geq .val{font-size:11px;color:#c6d0dc}.rng{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.tstat{display:grid;grid-template-columns:1.2fr .9fr 1.2fr .7fr;gap:2px 10px;font-size:13px;align-items:start}.tstat b{font-weight:600;display:block;font-size:15px}.tstat small{display:block;color:var(--mu);font-size:11.5px}.tstat .h{color:var(--mu);font-size:11.5px}.tstat .nm{grid-column:1/-1;margin-top:10px;font-weight:600}.thread{font-size:13px;min-height:20px;color:#c6d0dc;margin:6px 0 0;line-height:1.5}.ph .lnk{font-size:13px}.scope{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:12px}.scope.one{border-color:rgba(255,207,122,.35)}.scope span{flex:1}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.lcard{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}.lcard.off{opacity:.6}.lcard .lh{display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcard .lm{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcard .lb{font-size:40px;font-weight:300;line-height:1}.lcard .lb small{font-size:16px;color:var(--mu)}.lcard .meq{width:100%}.lcard .kv{font-size:12px;margin:0}.lcard .btn{min-height:36px;font-size:13px;margin-top:2px}.fwl{margin:6px 0 0;padding:0;list-style:none;font-size:13px}.fwl li{display:flex;justify-content:space-between;gap:8px;padding:3px 0}#lsw{margin-top:8px}#lsw .seg button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lsw .seg button .dot{display:inline-block;margin-right:6px;vertical-align:middle}
 .status{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mu);white-space:nowrap}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
 .dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
@@ -518,6 +518,30 @@ const prettyName = h => String(h || 'reef').replace(/[-_]+/g, ' ').replace(/\b\w
 
 // ---------------------------------------------------------------- HOME
 // Day = above a quarter of the program's peak; moonlight = dimmer light after sunset.
+// One schedule every day is the normal case; different days is the exception.
+const everyDay = () => cfg.week.every(w => w === cfg.week[0]);
+function runEveryDay(pi, quiet) {
+  cfg.week = cfg.week.map(() => pi);
+  saveKeys(['week'], quiet ? '' : `“${cfg.programs[pi].name}” now runs every day`);
+}
+function nextChange(prog, m) {   // the next point in the schedule after minute m
+  const pts = [...prog.points].sort((a, b) => a.t - b.t), n = pts.find(p => p.t > m) || pts[0];
+  return n ? n.t : null;
+}
+function runBar() {
+  if (!st || !cfg) return '';
+  const pi = st.program != null ? st.program : 0, prog = cfg.programs[pi]; if (!prog) return '';
+  const opts = cfg.programs.map((p, i) => `<option value="${i}" ${i === pi ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+  let now = '';
+  if (st.override) now = 'Paused for manual control' + (st.overrideLeft >= 0 ? ` · ${Math.ceil(st.overrideLeft / 60)} min left` : '');
+  else if (!st.timeValid) now = 'Waiting for the clock';
+  else { const b = dayBounds(prog), nx = nextChange(prog, st.minute);
+    now = (b ? `On ${t12(b.rise)}–${t12(b.moonEnd != null ? b.moonEnd : b.set)}` : '') + (nx != null ? ` · next change ${t12(nx)}` : ''); }
+  const label = everyDay() ? 'Running every day' : 'Running today';
+  return `<div class="runbar">${ico('schedule', 22, 'var(--ac)')}<span class="lbl"><small>${label}</small><b>${esc(prog.name)}</b></span>`
+    + (st.override ? `<button class="btn pri" data-act="resume" style="min-height:38px">Resume</button>` : cfg.programs.length > 1 ? `<select class="f" data-in="runSel" aria-label="Change the schedule that runs every day"><option disabled selected>Change…</option>${opts.replace(' selected', '')}</select>` : '<span></span>')
+    + `<span class="now num">${esc(now)}</span></div>`;
+}
 function dayBounds(prog) {
   const all = [...prog.points].sort((a, b) => a.t - b.t), sum = p => p.v.reduce((x, y) => x + (y || 0), 0);
   const pk = Math.max(0, ...all.map(sum)); if (!pk) return null;
@@ -574,7 +598,7 @@ VIEWS.home = () => {
   const lights = [`<div class="row"><span class="dot"></span><span class="lbl"><b>${esc(prettyName(cfg.hostname))}</b><small>This light${st.temp != null ? ' · ' + tS(st.temp, 1) : ''}</small></span>${miniEq(out, 26)}<span class="num" style="color:var(--mu);min-width:40px;text-align:right">${Math.round(avg)}%</span></div>`]
     .concat((st.peers || []).map(p => { const ps = peerStates[p.host]; const ok = p.status === 'ok' || (ps && !ps.err);
       return `<a class="row" href="http://${esc(p.host)}/" style="color:inherit;text-decoration:none"><span class="dot ${ok ? '' : p.status === 'waiting' ? 'warn' : 'bad'}"></span><span class="lbl"><b>${esc(ps && ps.hostname ? prettyName(ps.hostname) : p.host)}</b><small>${ok ? 'In sync' : esc(p.status)}${ps && ps.temp != null ? ' · ' + tS(ps.temp, 1) : ''} · tap to open</small></span>${ps && ps.out ? miniEq(ps.out, 26) : ''}<span class="num" style="color:var(--mu);min-width:40px;text-align:right">${ps && ps.out ? Math.round(ps.out.reduce((a, b) => a + b, 0) / ps.out.length) + '%' : ''}</span></a>`; })).join('');
-  return running + ring + stats + quick + panel('Spectrum', `<div class="pb">${eq}</div>`, `<span class="aside">${esc(prog ? prog.name : '')}</span>`)
+  return runBar() + running + ring + stats + quick + panel('Spectrum', `<div class="pb">${eq}</div>`, `<span class="aside">${esc(prog ? prog.name : '')}</span>`)
     + (chips.length ? `<div class="chips" style="margin-bottom:12px">${chips.join('')}</div>` : '') + tempCard() + usageCard() + demos + panel('Lights', lights + ((st.peers || []).length ? '' : `<div class="pb" style="border-top:1px solid var(--line)"><p class="hint" style="margin:0">Add your second light in Settings › Linked lights and they'll share one schedule.</p></div>`));
 };
 // Every linked light side by side. Linked lights share one schedule, so the actions here reach them all.
@@ -768,7 +792,7 @@ VIEWS.both = () => {
     const dose = cfg.channels.map((c, i) => `<div class="dose"><span><i style="background:${esc(c.color)}"></i>${esc(c.name)}</span><span class="dbar"><i style="width:${(Math.max(...S.map(x => today(x).dose[i] || 0)) / dmax * 100).toFixed(0)}%;background:${esc(c.color)}"></i></span><b class="num">${S.map(x => (today(x).dose[i] || 0).toFixed(1)).join(' / ')}</b></div>`).join('');
     energy = panel('Energy & light', `<div class="pb">${head}${svg}${per}<h4 class="sub"><span>Light dose today</span><small>hours at full power, ${esc(S.map(x => x.l.name).join(' / '))}</small></h4>${dose}</div>`, `<span class="aside">${hasW ? 'Energy' : 'Dose'} · 14 days</span>`);
   }
-  return `<div class="duo">${cards}</div>` + panel('All lights', `<div class="pb">${quick}<p class="hint" style="margin:0">Linked lights follow each other, so these reach every light. Use <b>Adjust this light</b> to change one on its own.</p></div>`)
+  return runBar() + `<div class="duo">${cards}</div>` + panel('All lights', `<div class="pb">${quick}<p class="hint" style="margin:0">Linked lights follow each other, so these reach every light. Use <b>Adjust this light</b> to change one on its own.</p></div>`)
     + temp + spec + energy + demosPanel();
 };
 let hist = null, histAt = 0;
@@ -843,8 +867,8 @@ VIEWS.manual = () => {
   const mix = `<div class="mix" style="margin-top:12px">${v.map((x, i) => x > 0 ? `<span style="flex:${x};background:${esc(cfg.channels[i].color)}"></span>` : '').join('')}</div>`;
   const allOther = chTypes().every(t => t === 'other');
   const body = man.mode === 'kelvin'
-    ? `<div class="pb">${dialSVG()}<label class="fld" style="margin-top:6px"><span style="display:flex;justify-content:space-between">Intensity <b class="num" id="ival" style="color:var(--tx)">${man.I}%</b></span><input type="range" min="0" max="100" value="${man.I}" data-in="manI"></label>${mix}${allOther ? '<p class="hint">Set each channel\'s colour type in Settings so Kelvin can pick the right mix.</p>' : ''}</div>`
-    : `<div class="pb">${cfg.channels.map((c, i) => `<label class="fld" style="margin-bottom:6px"><span style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:8px"><span class="sw" style="background:${esc(c.color)}"></span>${esc(c.name)}</span><b class="num" id="cv${i}" style="color:var(--tx)">${Math.round(man.v[i] || 0)}%</b></span><input type="range" min="0" max="100" value="${man.v[i] || 0}" data-in="manCh" data-arg="${i}"></label>`).join('')}</div>`;
+    ? `<div class="pb">${dialSVG()}<div class="fld" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span>Colour temperature</span><span class="pct"><input class="numin num" type="number" inputmode="numeric" min="6500" max="30000" id="kin" value="${Math.round(man.K)}" data-in="manKN" step="100" aria-label="Type a value" onfocus="this.select()"> K</span></div><label class="fld" style="margin-top:6px"><span style="display:flex;justify-content:space-between">Intensity <span class="pct"><input class="numin num" type="number" inputmode="numeric" min="0" max="100" id="ival" value="${man.I}" data-in="manIN"  aria-label="Type a value" onfocus="this.select()">%</span></span><input type="range" min="0" max="100" value="${man.I}" data-in="manI"></label>${mix}${allOther ? '<p class="hint">Set each channel\'s colour type in Settings so Kelvin can pick the right mix.</p>' : ''}</div>`
+    : `<div class="pb">${cfg.channels.map((c, i) => `<label class="fld" style="margin-bottom:6px"><span style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:8px"><span class="sw" style="background:${esc(c.color)}"></span>${esc(c.name)}</span><span class="pct"><input class="numin num" type="number" inputmode="numeric" min="0" max="100" id="cv${i}" value="${Math.round(man.v[i] || 0)}" data-in="manChN" data-arg="${i}" aria-label="Type a value" onfocus="this.select()">%</span></span><input type="range" min="0" max="100" value="${man.v[i] || 0}" data-in="manCh" data-arg="${i}"></label>`).join('')}</div>`;
   return `<div class="sub"><button class="back" data-act="go" data-arg="home">${ico('back', 20)}Home</button></div>
     <div style="margin-bottom:12px">${seg([['kelvin', 'Kelvin'], ['channels', 'Channels']], man.mode, 'manMode')}</div>
     ${panel('', body)}
@@ -1244,7 +1268,9 @@ VIEWS.modes = () => {
     + (looks.cat === 'mine' ? `<div class="btns" style="margin-top:10px"><button class="btn" data-act="lookImport">Add from a share code</button></div>` : '')
     + `<p class="hint" style="margin:10px 4px 16px">Presets are modelled on popular reef spectra and mapped to your six channels. They aren't official numbers from any company.</p>`
     + panel('Hold looks for', `<div class="pb">${seg([[30, '30 min'], [60, '1 h'], [120, '2 h'], [0, 'Until resumed']], man.hold, 'manHold')}</div>`)
-    + panel('Weekly plan', `<div class="pb"><div class="days">${days}</div>${legend}<p class="hint">Tap a day to switch which program runs. Make programs in Schedule › Options.</p></div>`);
+    + panel('Which schedule runs', `<div class="pb">${everyDay() && !looks.perDay
+      ? `<label class="fld" style="margin:0"><span>Every day</span><select class="f" data-in="runSel">${cfg.programs.map((p, i) => `<option value="${i}" ${i === cfg.week[0] ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label><button class="lnk" data-act="perDay" style="margin-top:10px">Use different schedules on some days</button>`
+      : `<div class="days">${days}</div>${legend}<p class="hint">Tap a day to switch which program runs.</p><button class="lnk" data-act="sameDay">Use ${esc(cfg.programs[cfg.week[(st && st.wday) || 0]].name)} every day</button>`}</div>`);
 };
 
 // ---------------------------------------------------------------- EFFECTS
@@ -1420,6 +1446,8 @@ const ACT = {
   viewing: () => { const p = PRESETS().find(x => x.name === 'Viewing Pop'); api('/api/override', { v: p.v, minutes: 30 }).then(() => { toast('Viewing mode for 30 min'); poll(); }); },
   useMode: el => { const a = el.dataset.arg, list = a[0] === 'c' ? cfg.modes : PRESETS(), m = list[+a.slice(1)]; useMix(m.v.map(x => x || 0), m.name); },
   delMode: async el => { looks.sel = null; const m = cfg.modes[+el.dataset.arg]; if (!confirm(`Delete "${m.name}"?`)) return; cfg.modes.splice(+el.dataset.arg, 1); await api('/api/config', { modes: cfg.modes }); render(); },
+  perDay: () => { looks.perDay = true; render(); },
+  sameDay: () => { looks.perDay = false; runEveryDay(cfg.week[(st && st.wday) || 0]); render(); },
   dayCycle: el => { const w = +el.dataset.arg; cfg.week[w] = (cfg.week[w] + 1) % cfg.programs.length; saveKeys(['week'], 'Weekly plan saved'); render(); },
   // schedule
   chSel: el => { edit.ch = +el.dataset.arg; render(); },
@@ -1479,9 +1507,10 @@ const ACT = {
   progShare: () => shareCode({ k: 'p', n: work.name, p: work }),
   progImport: async () => { const d = readCode(); if (!d) return; if (d.k !== 'p') return toast('That code is a mode. Add it in Modes › Mine.');
     if (cfg.programs.length >= (cfg.maxPrograms || 8)) return toast('Program limit reached'); const p = d.p; p.name = String(d.n || 'Shared').slice(0, 24); p.points = p.points.map(x => ({ ...x, v: mapTypes(x.v, d.ty) }));
-    cfg.programs.push(p); edit.prog = cfg.programs.length - 1; await api('/api/config', { programs: cfg.programs }); dirty = false; loadEdit(); toast(`Added “${p.name}”`); render(); },
+    cfg.programs.push(p); edit.prog = cfg.programs.length - 1; cfg.week = cfg.week.map(() => edit.prog);
+    await api('/api/config', { programs: cfg.programs, week: cfg.week }); dirty = false; loadEdit(); toast(`Added “${p.name}”. It now runs every day.`); render(); },
   progAct: async el => { const c = el.dataset.arg;
-    if (c === '1') { if (cfg.programs.length >= (cfg.maxPrograms || 8)) return toast('Program limit reached'); const n = prompt('Name', work.name + ' copy'); if (!n) return; const p = deep(work); p.name = n.slice(0, 24); cfg.programs.push(p); edit.prog = cfg.programs.length - 1; }
+    if (c === '1') { if (cfg.programs.length >= (cfg.maxPrograms || 8)) return toast('Program limit reached'); const n = prompt('Name', work.name + ' copy'); if (!n) return; const p = deep(work); p.name = n.slice(0, 24); cfg.programs.push(p); edit.prog = cfg.programs.length - 1; if (everyDay()) cfg.week = cfg.week.map(() => edit.prog); }
     else if (c === '2') { const n = prompt('New name', work.name); if (!n) return; cfg.programs[edit.prog].name = n.slice(0, 24); }
     else if (c === '3') { if (cfg.programs.length < 2) return toast('Keep at least one program'); if (!confirm(`Delete "${work.name}"?`)) return; cfg.programs.splice(edit.prog, 1); cfg.week = cfg.week.map(w => w === edit.prog ? 0 : w > edit.prog ? w - 1 : w); edit.prog = 0; }
     else return;
@@ -1607,8 +1636,12 @@ applyTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('chan
 const INPUT = {
   awayDate: async el => { if (!el.value) return; const [y, m, d] = el.value.split('-').map(Number); cfg.away.until = Math.round(Date.UTC(y, m - 1, d) / 864e5) - 1; await api('/api/config', { away: cfg.away }); toast('Back to normal on ' + dayLabel(cfg.away.until + 1)); await reloadCfg(); },
   awayLevel: async el => { cfg.away.level = +el.value; await api('/api/config', { away: cfg.away }); toast('Away brightness ' + el.value + '%'); },
-  manI: el => { man.I = +el.value; $('#ival').textContent = man.I + '%'; updDial(); sendManual(); },
-  manCh: el => { man.v[+el.dataset.arg] = +el.value; $('#cv' + el.dataset.arg).textContent = el.value + '%'; sendManual(); },
+  manI: el => { man.I = +el.value; $('#ival').value = man.I; updDial(); sendManual(); },
+  manCh: el => { man.v[+el.dataset.arg] = +el.value; $('#cv' + el.dataset.arg).value = el.value; sendManual(); },
+  manChN: el => { const i = +el.dataset.arg, v = clamp(Math.round(+el.value || 0), 0, 100); el.value = v; man.v[i] = v; const sl = $(`[data-in="manCh"][data-arg="${i}"]`); if (sl) sl.value = v; sendManual(); },
+  manIN: el => { const v = clamp(Math.round(+el.value || 0), 0, 100); el.value = v; man.I = v; const sl = $('[data-in="manI"]'); if (sl) sl.value = v; updDial(); sendManual(); },
+  manKN: el => { const v = clamp(Math.round((+el.value || 0) / 100) * 100, 6500, 30000); el.value = v; man.K = v; updDial(); sendManual(); },
+  runSel: el => { const pi = +el.value; runEveryDay(pi); if (st) st.program = pi; render(); },
   progSel: el => { if (dirty && !confirm('Discard unsaved changes?')) { el.value = edit.prog; return; } edit.prog = +el.value; edit.sel = 0; dirty = false; loadEdit(); render(); },
   ptTime: el => { if (!el.value) return; const p = work.points[edit.sel]; p.t = parseT(el.value); work.points.sort((a, b) => a.t - b.t); edit.sel = work.points.indexOf(p); dirty = true; render(); },
   phT: el => { if (!el.value || !edit.ph) return; edit.ph[el.dataset.arg] = parseT(el.value); fixOrder(edit.ph, el.dataset.arg); phApply(edit.ph); render(); },
