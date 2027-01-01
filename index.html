@@ -536,7 +536,7 @@ function runBar() {
   if (st.override) now = 'Paused for manual control' + (st.overrideLeft >= 0 ? ` · ${Math.ceil(st.overrideLeft / 60)} min left` : '');
   else if (!st.timeValid) now = 'Waiting for the clock';
   else { const b = dayBounds(prog), nx = nextChange(prog, st.minute);
-    now = (b ? `On ${t12(b.rise)}–${t12(b.moonEnd != null ? b.moonEnd : b.set)}` : '') + (nx != null ? ` · next change ${t12(nx)}` : ''); }
+    now = (b ? `On ${t12(b.rise)}–${t12(b.off)}` : '') + (nx != null ? ` · next change ${t12(nx)}` : ''); }
   const label = everyDay() ? 'Running every day' : 'Running today';
   return `<div class="runbar">${ico('schedule', 22, 'var(--ac)')}<span class="lbl"><small>${label}</small><b>${esc(prog.name)}</b></span>`
     + (st.override ? `<button class="btn pri" data-act="resume" style="min-height:38px">Resume</button>` : cfg.programs.length > 1 ? `<select class="f" data-in="runSel" aria-label="Change the schedule that runs every day"><option disabled selected>Change…</option>${opts.replace(' selected', '')}</select>` : '<span></span>')
@@ -549,7 +549,7 @@ function dayBounds(prog) {
   const first = day[0], last = day[day.length - 1];
   const rise = all.filter(p => p.t < first.t).pop(), set = all.find(p => p.t > last.t && sum(p) < pk * 0.25);
   const lastLit = lit[lit.length - 1], off = all.find(p => p.t > lastLit.t);
-  return { rise: rise ? rise.t : first.t, set: set ? set.t : last.t, moonEnd: off && set && lastLit.t > set.t ? lastLit.t : null };
+  return { rise: rise ? rise.t : first.t, set: set ? set.t : last.t, moonEnd: off && set && lastLit.t > set.t ? lastLit.t : null, off: off ? off.t : lastLit.t };
 }
 const hex = c => { c = String(c).replace('#', ''); if (c.length === 3) c = c.replace(/./g, x => x + x); const n = parseInt(c, 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 function mixRGB(vals) {
